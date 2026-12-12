@@ -1,0 +1,1105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/plaza_model.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/environment/plaza_trigger.gd" id="e2"]
+[ext_resource type="Script" path="res://scripts/environment/checkpoint.gd" id="e3"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/paving.png" id="e4"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/road.png" id="e5"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/curb.png" id="e6"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/wall_plain.png" id="e7"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/poster_a.png" id="e8"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/poster_b.png" id="e9"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/poster_c.png" id="e10"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/buildings/building_01.glb" id="e11"]
+[ext_resource type="PackedScene" path="res://assets/models/environment/buildings/building_02.glb" id="e12"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/tree_a.png" id="e13"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/tree_b.png" id="e14"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/tree_c.png" id="e15"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/lamp.png" id="e16"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/kiosk.png" id="e17"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/bench.png" id="e18"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/trash_a.png" id="e19"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/trash_b.png" id="e20"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/planter.png" id="e21"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/bush_planter.png" id="e22"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/barrier_rw.png" id="e23"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/barrier_yb.png" id="e24"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/barrier_conc.png" id="e25"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/crate_stack.png" id="e26"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/crate.png" id="e27"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/barrel_a.png" id="e28"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/barrel_b.png" id="e29"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/sign.png" id="e30"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/fence.png" id="e31"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/minaret_a.png" id="e32"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/minaret_b.png" id="e33"]
+[ext_resource type="Texture2D" path="res://assets/textures/exterior/moon.png" id="e34"]
+
+[sub_resource type="BoxMesh" id="s1"]
+size = Vector3(60, 0.3, 20.2)
+
+[sub_resource type="StandardMaterial3D" id="s2"]
+albedo_color = Color(0.85, 0.85, 0.9, 1)
+albedo_texture = ExtResource("e4")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(60, 0.3, 20.2)
+
+[sub_resource type="BoxMesh" id="s4"]
+size = Vector3(60, 0.3, 9)
+
+[sub_resource type="StandardMaterial3D" id="s5"]
+albedo_color = Color(0.85, 0.85, 0.9, 1)
+albedo_texture = ExtResource("e4")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(60, 0.3, 9)
+
+[sub_resource type="PlaneMesh" id="s7"]
+size = Vector2(80, 7.6)
+
+[sub_resource type="StandardMaterial3D" id="s8"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("e5")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1.871, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s9"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("e6")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(3.571, 1, 1)
+texture_filter = 4
+
+[sub_resource type="PlaneMesh" id="s10"]
+size = Vector2(60, 0.6)
+
+[sub_resource type="PlaneMesh" id="s11"]
+size = Vector2(60, 0.6)
+
+[sub_resource type="BoxShape3D" id="s12"]
+size = Vector3(1, 10, 40)
+
+[sub_resource type="BoxShape3D" id="s13"]
+size = Vector3(1, 10, 16)
+
+[sub_resource type="BoxShape3D" id="s14"]
+size = Vector3(1, 10, 8)
+
+[sub_resource type="BoxShape3D" id="s15"]
+size = Vector3(1, 10, 12)
+
+[sub_resource type="BoxMesh" id="s16"]
+size = Vector3(60, 3.4, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="s17"]
+albedo_color = Color(0.8, 0.78, 0.72, 1)
+albedo_texture = ExtResource("e7")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 4
+
+[sub_resource type="BoxShape3D" id="s18"]
+size = Vector3(60, 3.4, 0.5)
+
+[sub_resource type="QuadMesh" id="s19"]
+size = Vector2(6.667, 3.4)
+
+[sub_resource type="StandardMaterial3D" id="s20"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e8")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s21"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e9")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s22"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e7")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s23"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e10")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s24"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e8")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s25"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e7")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s26"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e9")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s27"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e10")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="StandardMaterial3D" id="s28"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+albedo_texture = ExtResource("e8")
+roughness = 1.0
+specular_mode = 2
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 4
+
+[sub_resource type="BoxShape3D" id="s29"]
+size = Vector3(19.337, 22.028, 12.969)
+
+[sub_resource type="BoxShape3D" id="s30"]
+size = Vector3(19.953, 21.838, 18.826)
+
+[sub_resource type="BoxShape3D" id="s31"]
+size = Vector3(19.337, 22.028, 12.969)
+
+[sub_resource type="BoxShape3D" id="s32"]
+size = Vector3(19.953, 21.838, 18.826)
+
+[sub_resource type="BoxShape3D" id="s33"]
+size = Vector3(19.337, 22.028, 12.969)
+
+[sub_resource type="BoxShape3D" id="s34"]
+size = Vector3(19.337, 22.028, 12.969)
+
+[sub_resource type="BoxShape3D" id="s35"]
+size = Vector3(19.953, 21.838, 18.826)
+
+[sub_resource type="CylinderShape3D" id="s36"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s37"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s38"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s39"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s40"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s41"]
+radius = 0.25
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s42"]
+radius = 0.25
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s43"]
+radius = 0.25
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s44"]
+radius = 0.25
+height = 3
+
+[sub_resource type="BoxShape3D" id="s45"]
+size = Vector3(2.6, 3, 2.2)
+
+[sub_resource type="BoxShape3D" id="s46"]
+size = Vector3(1.8, 1, 0.7)
+
+[sub_resource type="BoxShape3D" id="s47"]
+size = Vector3(1.8, 1, 0.7)
+
+[sub_resource type="CylinderShape3D" id="s48"]
+radius = 0.3
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s49"]
+radius = 0.3
+height = 3
+
+[sub_resource type="BoxShape3D" id="s50"]
+size = Vector3(1.6, 0.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="s51"]
+size = Vector3(1.6, 0.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="s52"]
+size = Vector3(2.4, 1, 0.9)
+
+[sub_resource type="BoxShape3D" id="s53"]
+size = Vector3(2.4, 1, 0.9)
+
+[sub_resource type="BoxShape3D" id="s54"]
+size = Vector3(2.8, 1, 0.6)
+
+[sub_resource type="BoxShape3D" id="s55"]
+size = Vector3(3, 1, 0.6)
+
+[sub_resource type="BoxShape3D" id="s56"]
+size = Vector3(2.2, 0.9, 0.7)
+
+[sub_resource type="BoxShape3D" id="s57"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxShape3D" id="s58"]
+size = Vector3(1.1, 1.1, 1.1)
+
+[sub_resource type="CylinderShape3D" id="s59"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s60"]
+radius = 0.4
+height = 3
+
+[sub_resource type="CylinderShape3D" id="s61"]
+radius = 0.2
+height = 3
+
+[sub_resource type="BoxShape3D" id="s62"]
+size = Vector3(2.6, 1.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="s63"]
+size = Vector3(30, 6, 9)
+
+[sub_resource type="BoxShape3D" id="s64"]
+size = Vector3(40, 6, 6)
+
+[sub_resource type="BoxShape3D" id="s65"]
+size = Vector3(4, 6, 11)
+
+[node name="ExitPlaza" type="Node3D"]
+position = Vector3(-344, 0, 20.3)
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Skyline" type="Node3D" parent="."]
+
+[node name="Encounters" type="Node3D" parent="."]
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="Goal" type="Node3D" parent="."]
+
+[node name="SidewalkN" type="StaticBody3D" parent="Ground"]
+position = Vector3(0, -1, 10.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground/SidewalkN"]
+mesh = SubResource("s1")
+surface_material_override/0 = SubResource("s2")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground/SidewalkN"]
+shape = SubResource("s3")
+
+[node name="SidewalkS" type="StaticBody3D" parent="Ground"]
+position = Vector3(0, -1, 32.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground/SidewalkS"]
+mesh = SubResource("s4")
+surface_material_override/0 = SubResource("s5")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground/SidewalkS"]
+shape = SubResource("s6")
+
+[node name="Road" type="MeshInstance3D" parent="Ground"]
+position = Vector3(10, -0.97, 24)
+mesh = SubResource("s7")
+surface_material_override/0 = SubResource("s8")
+
+[node name="CurbN" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.848, 19.9)
+mesh = SubResource("s10")
+surface_material_override/0 = SubResource("s9")
+
+[node name="CurbS" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.848, 28.1)
+mesh = SubResource("s11")
+surface_material_override/0 = SubResource("s9")
+
+[node name="Invisible_West" type="StaticBody3D" parent="Walls"]
+position = Vector3(-30.5, 4, 18.5)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Invisible_West"]
+shape = SubResource("s12")
+
+[node name="Invisible_East_N" type="StaticBody3D" parent="Walls"]
+position = Vector3(30.5, 4, 8)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Invisible_East_N"]
+shape = SubResource("s13")
+
+[node name="Invisible_East_S" type="StaticBody3D" parent="Walls"]
+position = Vector3(30.5, 4, 33)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Invisible_East_S"]
+shape = SubResource("s14")
+
+[node name="Invisible_GateEnd" type="StaticBody3D" parent="Walls"]
+position = Vector3(51, 4, 24)
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/Invisible_GateEnd"]
+shape = SubResource("s15")
+
+[node name="PosterWall" type="StaticBody3D" parent="Walls"]
+position = Vector3(0, 0.85, 36.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/PosterWall"]
+mesh = SubResource("s16")
+surface_material_override/0 = SubResource("s17")
+
+[node name="Collision" type="CollisionShape3D" parent="Walls/PosterWall"]
+shape = SubResource("s18")
+
+[node name="Poster_1" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -26.667, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s20")
+
+[node name="Poster_2" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s21")
+
+[node name="Poster_3" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.333, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s22")
+
+[node name="Poster_4" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.667, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s23")
+
+[node name="Poster_5" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s24")
+
+[node name="Poster_6" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.667, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s25")
+
+[node name="Poster_7" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.333, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s26")
+
+[node name="Poster_8" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s27")
+
+[node name="Poster_9" type="MeshInstance3D" parent="Walls/PosterWall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26.667, 0, -0.26)
+mesh = SubResource("s19")
+surface_material_override/0 = SubResource("s28")
+
+[node name="Building_01" type="StaticBody3D" parent="Buildings"]
+position = Vector3(-20, -1, 43.884)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_01" instance=ExtResource("e11")]
+scale = Vector3(11.6, 11.6, 11.6)
+position = Vector3(0, 11.014, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_01"]
+position = Vector3(0, 11.014, 0)
+shape = SubResource("s29")
+
+[node name="Building_02" type="StaticBody3D" parent="Buildings"]
+position = Vector3(-0, -1, 46.813)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_02" instance=ExtResource("e12")]
+scale = Vector3(11.5, 11.5, 11.5)
+position = Vector3(0, 10.919, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_02"]
+position = Vector3(0, 10.919, 0)
+shape = SubResource("s30")
+
+[node name="Building_03" type="StaticBody3D" parent="Buildings"]
+position = Vector3(20, -1, 43.884)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_03" instance=ExtResource("e11")]
+scale = Vector3(11.6, 11.6, 11.6)
+position = Vector3(0, 11.014, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_03"]
+position = Vector3(0, 11.014, 0)
+shape = SubResource("s31")
+
+[node name="Building_04" type="StaticBody3D" parent="Buildings"]
+position = Vector3(-40.413, -1, 10)
+rotation = Vector3(0, 1.571, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_04" instance=ExtResource("e12")]
+scale = Vector3(11.5, 11.5, 11.5)
+position = Vector3(0, 10.919, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_04"]
+position = Vector3(0, 10.919, 0)
+shape = SubResource("s32")
+
+[node name="Building_05" type="StaticBody3D" parent="Buildings"]
+position = Vector3(-37.484, -1, 28)
+rotation = Vector3(0, 1.571, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_05" instance=ExtResource("e11")]
+scale = Vector3(11.6, 11.6, 11.6)
+position = Vector3(0, 11.014, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_05"]
+position = Vector3(0, 11.014, 0)
+shape = SubResource("s33")
+
+[node name="Building_06" type="StaticBody3D" parent="Buildings"]
+position = Vector3(37.484, -1, 8.5)
+rotation = Vector3(0, -1.571, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_06" instance=ExtResource("e11")]
+scale = Vector3(11.6, 11.6, 11.6)
+position = Vector3(0, 11.014, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_06"]
+position = Vector3(0, 11.014, 0)
+shape = SubResource("s34")
+
+[node name="Building_07" type="StaticBody3D" parent="Buildings"]
+position = Vector3(40.413, -1, 39.5)
+rotation = Vector3(0, -1.571, 0)
+script = ExtResource("e1")
+
+[node name="Model" parent="Buildings/Building_07" instance=ExtResource("e12")]
+scale = Vector3(11.5, 11.5, 11.5)
+position = Vector3(0, 10.919, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="Buildings/Building_07"]
+position = Vector3(0, 10.919, 0)
+shape = SubResource("s35")
+
+[node name="Tree_1" type="StaticBody3D" parent="Trees"]
+position = Vector3(-17, -0.85, 15)
+
+[node name="Sprite" type="Sprite3D" parent="Trees/Tree_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 127)
+pixel_size = 0.02953
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e13")
+
+[node name="Collision" type="CollisionShape3D" parent="Trees/Tree_1"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s36")
+
+[node name="Tree_2" type="StaticBody3D" parent="Trees"]
+position = Vector3(17, -0.85, 15)
+
+[node name="Sprite" type="Sprite3D" parent="Trees/Tree_2"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 127)
+pixel_size = 0.02953
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e14")
+
+[node name="Collision" type="CollisionShape3D" parent="Trees/Tree_2"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s37")
+
+[node name="Tree_3" type="StaticBody3D" parent="Trees"]
+position = Vector3(-16, -0.85, 32)
+
+[node name="Sprite" type="Sprite3D" parent="Trees/Tree_3"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 127)
+pixel_size = 0.02953
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e15")
+
+[node name="Collision" type="CollisionShape3D" parent="Trees/Tree_3"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s38")
+
+[node name="Tree_4" type="StaticBody3D" parent="Trees"]
+position = Vector3(0, -0.85, 32.5)
+
+[node name="Sprite" type="Sprite3D" parent="Trees/Tree_4"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 127)
+pixel_size = 0.02953
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e13")
+
+[node name="Collision" type="CollisionShape3D" parent="Trees/Tree_4"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s39")
+
+[node name="Tree_5" type="StaticBody3D" parent="Trees"]
+position = Vector3(16, -0.85, 32)
+
+[node name="Sprite" type="Sprite3D" parent="Trees/Tree_5"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 127)
+pixel_size = 0.02953
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e14")
+
+[node name="Collision" type="CollisionShape3D" parent="Trees/Tree_5"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s40")
+
+[node name="Lamp_1" type="StaticBody3D" parent="Lamps"]
+position = Vector3(-24, -0.85, 18.6)
+
+[node name="Sprite" type="Sprite3D" parent="Lamps/Lamp_1"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 216)
+pixel_size = 0.01528
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e16")
+
+[node name="Collision" type="CollisionShape3D" parent="Lamps/Lamp_1"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s41")
+
+[node name="Light" type="OmniLight3D" parent="Lamps/Lamp_1"]
+position = Vector3(0, 6, -1)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Lamp_2" type="StaticBody3D" parent="Lamps"]
+position = Vector3(-8, -0.85, 18.6)
+
+[node name="Sprite" type="Sprite3D" parent="Lamps/Lamp_2"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 216)
+pixel_size = 0.01528
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e16")
+
+[node name="Collision" type="CollisionShape3D" parent="Lamps/Lamp_2"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s42")
+
+[node name="Light" type="OmniLight3D" parent="Lamps/Lamp_2"]
+position = Vector3(0, 6, -1)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Lamp_3" type="StaticBody3D" parent="Lamps"]
+position = Vector3(10, -0.85, 18.6)
+
+[node name="Sprite" type="Sprite3D" parent="Lamps/Lamp_3"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 216)
+pixel_size = 0.01528
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e16")
+
+[node name="Collision" type="CollisionShape3D" parent="Lamps/Lamp_3"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s43")
+
+[node name="Light" type="OmniLight3D" parent="Lamps/Lamp_3"]
+position = Vector3(0, 6, -1)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Lamp_4" type="StaticBody3D" parent="Lamps"]
+position = Vector3(26, -0.85, 18.6)
+
+[node name="Sprite" type="Sprite3D" parent="Lamps/Lamp_4"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 216)
+pixel_size = 0.01528
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e16")
+
+[node name="Collision" type="CollisionShape3D" parent="Lamps/Lamp_4"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s44")
+
+[node name="Light" type="OmniLight3D" parent="Lamps/Lamp_4"]
+position = Vector3(0, 6, -1)
+light_color = Color(1, 0.85, 0.55, 1)
+light_energy = 1.6
+omni_range = 15.0
+
+[node name="Kiosk" type="StaticBody3D" parent="Props"]
+position = Vector3(-13, -0.85, 12)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Kiosk"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 134)
+pixel_size = 0.01381
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e17")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Kiosk"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s45")
+
+[node name="Bench_1" type="StaticBody3D" parent="Props"]
+position = Vector3(22, -0.85, 16)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Bench_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 26)
+pixel_size = 0.02115
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e18")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Bench_1"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s46")
+
+[node name="Bench_2" type="StaticBody3D" parent="Props"]
+position = Vector3(-8, -0.85, 33.5)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Bench_2"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 26)
+pixel_size = 0.02115
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e18")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Bench_2"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s47")
+
+[node name="Trash_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-4, -0.85, 19)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Trash_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 33.5)
+pixel_size = 0.01642
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e19")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Trash_1"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s48")
+
+[node name="Trash_2" type="StaticBody3D" parent="Props"]
+position = Vector3(14, -0.85, 19)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Trash_2"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 33.5)
+pixel_size = 0.01642
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e20")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Trash_2"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s49")
+
+[node name="Planter_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-24, -0.85, 14)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Planter_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 25)
+pixel_size = 0.02000
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e21")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Planter_1"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("s50")
+
+[node name="Planter_2" type="StaticBody3D" parent="Props"]
+position = Vector3(6, -0.85, 33.5)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Planter_2"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 25)
+pixel_size = 0.02000
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e21")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Planter_2"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("s51")
+
+[node name="BushPlanter_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-25, -0.85, 35)
+
+[node name="Sprite" type="Sprite3D" parent="Props/BushPlanter_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 34)
+pixel_size = 0.02353
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e22")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/BushPlanter_1"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s52")
+
+[node name="BushPlanter_2" type="StaticBody3D" parent="Props"]
+position = Vector3(24, -0.85, 35)
+
+[node name="Sprite" type="Sprite3D" parent="Props/BushPlanter_2"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 34)
+pixel_size = 0.02353
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e22")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/BushPlanter_2"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s53")
+
+[node name="Barrier_RW_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-6, -1, 22.2)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Barrier_RW_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 17)
+pixel_size = 0.03824
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e23")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Barrier_RW_1"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s54")
+
+[node name="Barrier_YB_1" type="StaticBody3D" parent="Props"]
+position = Vector3(7, -1, 25.4)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Barrier_YB_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 25.5)
+pixel_size = 0.02549
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e24")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Barrier_YB_1"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("s55")
+
+[node name="Barrier_Conc_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-18, -1, 24.5)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Barrier_Conc_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 18)
+pixel_size = 0.03056
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e25")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Barrier_Conc_1"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("s56")
+
+[node name="CrateStack_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-12, -1, 26.5)
+
+[node name="Sprite" type="Sprite3D" parent="Props/CrateStack_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 36.5)
+pixel_size = 0.02740
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e26")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/CrateStack_1"]
+position = Vector3(0, 1, 0)
+shape = SubResource("s57")
+
+[node name="Crate_1" type="StaticBody3D" parent="Props"]
+position = Vector3(15, -1, 22.4)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Crate_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 32)
+pixel_size = 0.01875
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e27")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Crate_1"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("s58")
+
+[node name="Barrel_1" type="StaticBody3D" parent="Props"]
+position = Vector3(16.6, -1, 22.9)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Barrel_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 31.5)
+pixel_size = 0.02063
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e28")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Barrel_1"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s59")
+
+[node name="Barrel_2" type="StaticBody3D" parent="Props"]
+position = Vector3(14.2, -1, 26.4)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Barrel_2"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 31.5)
+pixel_size = 0.02063
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e29")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Barrel_2"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s60")
+
+[node name="Sign_Gate" type="StaticBody3D" parent="Props"]
+position = Vector3(33, -1, 19.2)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Sign_Gate"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 40)
+pixel_size = 0.04000
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e30")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Sign_Gate"]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("s61")
+
+[node name="Fence_1" type="StaticBody3D" parent="Props"]
+position = Vector3(-2, -0.85, 35.2)
+
+[node name="Sprite" type="Sprite3D" parent="Props/Fence_1"]
+modulate = Color(0.82, 0.82, 0.82, 1)
+offset = Vector2(0, 35)
+pixel_size = 0.02000
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e31")
+
+[node name="Collision" type="CollisionShape3D" parent="Props/Fence_1"]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("s62")
+
+[node name="Minaret_A" type="Node3D" parent="Skyline"]
+position = Vector3(-16, -1, 96.8)
+
+[node name="Sprite" type="Sprite3D" parent="Skyline/Minaret_A"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 163)
+pixel_size = 0.12883
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e32")
+
+[node name="Minaret_B" type="Node3D" parent="Skyline"]
+position = Vector3(22, -1, 102.8)
+
+[node name="Sprite" type="Sprite3D" parent="Skyline/Minaret_B"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 162)
+pixel_size = 0.12346
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e33")
+
+[node name="Moon" type="Node3D" parent="Skyline"]
+position = Vector3(34, 52, 52)
+
+[node name="Sprite" type="Sprite3D" parent="Skyline/Moon"]
+modulate = Color(1, 1, 1, 1)
+offset = Vector2(0, 32)
+pixel_size = 0.15625
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("e34")
+
+[node name="Encounter_Street" type="Node3D" parent="Encounters"]
+
+[node name="Trigger" type="Area3D" parent="Encounters/Encounter_Street"]
+position = Vector3(0, 0.5, 24)
+script = ExtResource("e2")
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/Encounter_Street/Trigger"]
+shape = SubResource("s63")
+
+[node name="Spawns" type="Node3D" parent="Encounters/Encounter_Street"]
+
+[node name="Spawn_1" type="Marker3D" parent="Encounters/Encounter_Street/Spawns" groups=["enemy_spawn"]]
+position = Vector3(-24, -0.9, 24)
+
+[node name="Spawn_2" type="Marker3D" parent="Encounters/Encounter_Street/Spawns" groups=["enemy_spawn"]]
+position = Vector3(24, -0.9, 24)
+
+[node name="Spawn_3" type="Marker3D" parent="Encounters/Encounter_Street/Spawns" groups=["enemy_spawn"]]
+position = Vector3(-10, -0.9, 30)
+
+[node name="Spawn_4" type="Marker3D" parent="Encounters/Encounter_Street/Spawns" groups=["enemy_spawn"]]
+position = Vector3(10, -0.9, 30)
+
+[node name="Spawn_5" type="Marker3D" parent="Encounters/Encounter_Street/Spawns" groups=["enemy_spawn"]]
+position = Vector3(0, -0.9, 35)
+
+[node name="Encounter_SouthPlaza" type="Node3D" parent="Encounters"]
+
+[node name="Trigger" type="Area3D" parent="Encounters/Encounter_SouthPlaza"]
+position = Vector3(0, 0.5, 32)
+script = ExtResource("e2")
+
+[node name="Shape" type="CollisionShape3D" parent="Encounters/Encounter_SouthPlaza/Trigger"]
+shape = SubResource("s64")
+
+[node name="Spawns" type="Node3D" parent="Encounters/Encounter_SouthPlaza"]
+
+[node name="Spawn_1" type="Marker3D" parent="Encounters/Encounter_SouthPlaza/Spawns" groups=["enemy_spawn"]]
+position = Vector3(-26, -0.9, 33)
+
+[node name="Spawn_2" type="Marker3D" parent="Encounters/Encounter_SouthPlaza/Spawns" groups=["enemy_spawn"]]
+position = Vector3(26, -0.9, 33)
+
+[node name="Spawn_3" type="Marker3D" parent="Encounters/Encounter_SouthPlaza/Spawns" groups=["enemy_spawn"]]
+position = Vector3(0, -0.9, 35.5)
+
+[node name="Checkpoint_1" type="Area3D" parent="Checkpoints"]
+position = Vector3(0, -0.4, 14)
+script = ExtResource("e3")
+size = Vector3(6, 3, 6)
+
+[node name="Checkpoint_2" type="Area3D" parent="Checkpoints"]
+position = Vector3(0, -0.4, 31)
+script = ExtResource("e3")
+size = Vector3(6, 3, 6)
+
+[node name="NextLevelTrigger" type="Area3D" parent="Goal"]
+position = Vector3(44, 0.5, 24)
+script = ExtResource("e2")
+is_goal = true
+
+[node name="Shape" type="CollisionShape3D" parent="Goal/NextLevelTrigger"]
+shape = SubResource("s65")

@@ -1,0 +1,175 @@
+godot 4.7.2-stable (official)
+EOSMultiplayerPeer present: true
+RELATED CLASSES: EOSConnect, EOSConnect_CreateUserCallbackInfo, EOSConnect_Credentials, EOSConnect_ExternalAccountInfo, EOSConnect_IdToken, EOSConnect_LinkAccountCallbackInfo, EOSConnect_LoginCallbackInfo, EOSConnect_LoginStatusChangedCallbackInfo, EOSConnect_LogoutCallbackInfo, EOSConnect_QueryExternalAccountMappingsCallbackInfo, EOSConnect_QueryExternalAccountMappingsOptions, EOSConnect_QueryProductUserIdMappingsCallbackInfo, EOSConnect_QueryProductUserIdMappingsOptions, EOSConnect_TransferDeviceIdAccountCallbackInfo, EOSConnect_UnlinkAccountCallbackInfo, EOSConnect_UserLoginInfo, EOSConnect_VerifyIdTokenCallbackInfo, EOSMultiplayerPeer
+
+== EOSMultiplayerPeer
+parent: MultiplayerPeerExtension
+  get_local_user_id() -> EOSProductUserId [static]
+  create_server(socket_id: 4) -> Error
+  create_client(socket_id: 4, remote_user_id: EOSProductUserId) -> Error
+  create_mesh(socket_id: 4) -> Error
+  add_mesh_peer(remote_user_id: EOSProductUserId) -> Error
+  get_socket_id() -> 4
+  get_peer_id(remote_user_id: EOSProductUserId) -> 2
+  get_all_connection_requests() -> 28
+  has_peer(peer_id: 2) -> 1
+  has_user_id(remote_user_id: EOSProductUserId) -> 1
+  accept_connection_request(remote_user_id: EOSProductUserId) -> 0
+  deny_connection_request(remote_user_id: EOSProductUserId) -> 0
+  accept_all_connection_requests() -> 0
+  deny_all_connection_requests() -> 0
+  get_active_mode() -> EOSMultiplayerPeer.Mode
+  get_all_peers() -> 27
+  get_peer_user_id(peer_id: 2) -> EOSProductUserId
+  find_user_id(peer_unique_id: 2) -> EOSProductUserId
+  find_unique_id(product_user_id: EOSProductUserId) -> 2
+  is_auto_accepting_connection_requests() -> 1
+  set_auto_accept_connection_requests(enable: 1) -> 0
+  set_allow_delayed_delivery(allow: 1) -> 0
+  is_allowing_delayed_delivery() -> 1
+  set_is_polling(polling: 1) -> 0
+  is_polling() -> 1
+  signal peer_connection_established(connection_info: EOSMultiPlayerConnectionInfo, connection_type: EOSP2P.ConnectionEstablishedType, network_type: EOSP2P.NetworkConnectionType)
+  signal peer_connection_interrupted(connection_info: EOSMultiPlayerConnectionInfo)
+  signal peer_connection_closed(connection_info: EOSMultiPlayerConnectionInfo, reason: EOSP2P.ConnectionClosedReason)
+  signal incoming_connection_request(connection_info: EOSMultiPlayerConnectionInfo)
+  prop auto_accepting_connection_requests: 1
+  prop allow_delayed_delivery: 1
+  prop polling: 1
+
+== EOSMultiplayerMediator
+MISSING
+
+== EOSConnect
+parent: EOSInterfaces
+  copy_id_token(local_user_id: EOSProductUserId) -> EOSConnect_IdToken
+  copy_product_user_external_account_by_account_id(target_user_id: EOSProductUserId, account_id: 4) -> EOSConnect_ExternalAccountInfo
+  copy_product_user_external_account_by_account_type(target_user_id: EOSProductUserId, account_id_type: EOS.ExternalAccountType) -> EOSConnect_ExternalAccountInfo
+  copy_product_user_external_account_by_index(target_user_id: EOSProductUserId, external_account_info_index: 2) -> EOSConnect_ExternalAccountInfo
+  copy_product_user_info(target_user_id: EOSProductUserId) -> EOSConnect_ExternalAccountInfo
+  create_device_id(device_model: 4, completion_delegate: 25) -> 26
+  create_user(continuance_token: EOSContinuanceToken, completion_delegate: 25) -> 26
+  delete_device_id(completion_delegate: 25) -> 26
+  get_external_account_mapping(local_user_id: EOSProductUserId, account_id_type: EOS.ExternalAccountType, target_external_user_id: 4) -> EOSProductUserId
+  get_logged_in_user_by_index(index: 2) -> EOSProductUserId
+  get_logged_in_users_count() -> 2
+  get_login_status(local_user_id: EOSProductUserId) -> EOS.LoginStatus
+  get_product_user_external_account_count(target_user_id: EOSProductUserId) -> 2
+  get_product_user_id_mapping(local_user_id: EOSProductUserId, account_id_type: EOS.ExternalAccountType, target_product_user_id: EOSProductUserId) -> 4
+  link_account(local_user_id: EOSProductUserId, continuance_token: EOSContinuanceToken, completion_delegate: 25) -> 26
+  login(credentials: EOSConnect_Credentials, user_login_info: EOSConnect_UserLoginInfo, completion_delegate: 25) -> 26
+  logout(local_user_id: EOSProductUserId, completion_delegate: 25) -> 26
+  query_external_account_mappings(options: EOSConnect_QueryExternalAccountMappingsOptions, completion_delegate: 25) -> 26
+  query_product_user_id_mappings(options: EOSConnect_QueryProductUserIdMappingsOptions, completion_delegate: 25) -> 26
+  transfer_device_id_account(primary_local_user_id: EOSProductUserId, local_device_user_id: EOSProductUserId, product_user_id_to_preserve: EOSProductUserId, completion_delegate: 25) -> 26
+  unlink_account(local_user_id: EOSProductUserId, completion_delegate: 25) -> 26
+  verify_id_token(id_token: EOSConnect_IdToken, completion_delegate: 25) -> 26
+  signal on_login(data: EOSConnect_LoginCallbackInfo)
+  signal on_logout(data: EOSConnect_LogoutCallbackInfo)
+  signal on_create_user(data: EOSConnect_CreateUserCallbackInfo)
+  signal on_link_account(data: EOSConnect_LinkAccountCallbackInfo)
+  signal on_unlink_account(data: EOSConnect_UnlinkAccountCallbackInfo)
+  signal on_create_device_id(result_code: EOS.Result)
+  signal on_delete_device_id(result_code: EOS.Result)
+  signal on_transfer_device_id_account(data: EOSConnect_TransferDeviceIdAccountCallbackInfo)
+  signal on_query_external_account_mappings(data: EOSConnect_QueryExternalAccountMappingsCallbackInfo)
+  signal on_query_product_user_id_mappings(data: EOSConnect_QueryProductUserIdMappingsCallbackInfo)
+  signal auth_expiration(local_user_id: EOSProductUserId)
+  signal login_status_changed(data: EOSConnect_LoginStatusChangedCallbackInfo)
+  signal on_verify_id_token(data: EOSConnect_VerifyIdTokenCallbackInfo)
+
+== EOSProductUserId
+parent: EOSHandle
+  from_string(product_user_id_string: 4) -> EOSProductUserId [static]
+  is_valid() -> 1
+
+== EOSPlatform
+parent: EOSInterfaces
+  check_for_launcher_and_restart() -> EOS.Result
+  platform_create(options: EOSPlatform_Options) -> EOS.Result [static]
+  get_active_country_code(local_user_id: EOSEpicAccountId) -> 4
+  get_active_locale_code(local_user_id: EOSEpicAccountId) -> 4
+  get_application_status() -> EOS.ApplicationStatus
+  get_desktop_crossplay_status() -> EOSPlatform_DesktopCrossplayStatusInfo
+  get_network_status() -> EOS.NetworkStatus
+  get_override_country_code() -> 4
+  get_override_locale_code() -> 4
+  set_application_status(new_status: EOS.ApplicationStatus) -> EOS.Result
+  set_network_status(new_status: EOS.NetworkStatus) -> EOS.Result
+  set_override_country_code(new_country_code: 4) -> EOS.Result
+  set_override_locale_code(new_locale_code: 4) -> EOS.Result
+  tick() -> 0
+  get_PLATFORM_CHECKFORLAUNCHERANDRESTART_ENV_VAR() -> 4 [static]
+
+== EOSConnect_Credentials
+parent: EOSStruct
+  get_token() -> 4
+  set_token(val: 4) -> 0
+  get_type() -> EOS.ExternalCredentialType
+  set_type(val: EOS.ExternalCredentialType) -> 0
+  prop token: 4
+  prop type: EOS.ExternalCredentialType
+
+== EOSConnect_LoginCallbackInfo
+parent: EOSCallbackInfo
+  get_result_code() -> EOS.Result
+  set_result_code(val: EOS.Result) -> 0
+  get_local_user_id() -> EOSProductUserId
+  set_local_user_id(val: EOSProductUserId) -> 0
+  get_continuance_token() -> EOSContinuanceToken
+  set_continuance_token(val: EOSContinuanceToken) -> 0
+  prop result_code: EOS.Result
+  prop local_user_id: EOSProductUserId
+  prop continuance_token: EOSContinuanceToken
+
+== EOSConnect_LoginStatusChangedCallbackInfo
+parent: EOSCallbackInfo
+  get_local_user_id() -> EOSProductUserId
+  set_local_user_id(val: EOSProductUserId) -> 0
+  get_previous_status() -> EOS.LoginStatus
+  set_previous_status(val: EOS.LoginStatus) -> 0
+  get_current_status() -> EOS.LoginStatus
+  set_current_status(val: EOS.LoginStatus) -> 0
+  prop local_user_id: EOSProductUserId
+  prop previous_status: EOS.LoginStatus
+  prop current_status: EOS.LoginStatus
+
+== EOSConnect_TransferDeviceIdAccountCallbackInfo
+parent: EOSCallbackInfo
+  get_result_code() -> EOS.Result
+  set_result_code(val: EOS.Result) -> 0
+  get_local_user_id() -> EOSProductUserId
+  set_local_user_id(val: EOSProductUserId) -> 0
+  prop result_code: EOS.Result
+  prop local_user_id: EOSProductUserId
+
+== EOSConnect_UserLoginInfo
+parent: EOSStruct
+  get_display_name() -> 4
+  set_display_name(val: 4) -> 0
+  get_nsa_id_token() -> 4
+  set_nsa_id_token(val: 4) -> 0
+  prop display_name: 4
+  prop nsa_id_token: 4
+
+== EOS constants (filtered)
+  ECT_EPIC = 0
+  ECT_PSN_ID_TOKEN = 2
+  ECT_XBL_XSTS_TOKEN = 3
+  ECT_DISCORD_ACCESS_TOKEN = 4
+  ECT_GOG_SESSION_TICKET = 5
+  ECT_NINTENDO_ID_TOKEN = 6
+  ECT_NINTENDO_NSA_ID_TOKEN = 7
+  ECT_UPLAY_ACCESS_TOKEN = 8
+  ECT_OPENID_ACCESS_TOKEN = 9
+  ECT_DEVICEID_ACCESS_TOKEN = 10
+  ECT_APPLE_ID_TOKEN = 11
+  ECT_GOOGLE_ID_TOKEN = 12
+  ECT_OCULUS_USERID_NONCE = 13
+  ECT_ITCHIO_JWT = 14
+  ECT_ITCHIO_KEY = 15
+  ECT_EPIC_ID_TOKEN = 16
+  ECT_AMAZON_ACCESS_TOKEN = 17
+  ECT_STEAM_SESSION_TICKET = 18
+  ECT_VIVEPORT_USER_TOKEN = 19
+  AntiCheat_DeviceIdAuthIsNotSupported = 12011

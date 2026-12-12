@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/phone_model.gd" id="1_pm"]
+[ext_resource type="PackedScene" path="res://assets/models/phone.glb" id="2_glb"]
+
+[node name="PhoneModel" type="Node3D"]
+script = ExtResource("1_pm")
+
+[node name="Model" parent="." instance=ExtResource("2_glb")]
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+light_color = Color(0.75, 0.85, 1, 1)
+light_energy = 0.7
+omni_range = 0.6

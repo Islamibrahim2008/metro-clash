@@ -1,0 +1,32 @@
+# Godot
+.godot/
+.mono/
+data_*/
+*.translation
+export_presets.cfg
+
+# Local experiments / delivery zips
+probe_out/
+*.patch
+*.zip
+*.log
+
+# Secrets — never commit (send eos_config.cfg privately)
+eos_config.cfg
+
+# Heavy rig work files (keep them outside the repo)
+tools/rigging/islam_static*
+
+# Non-Windows native bins of third-party addons (Windows-only workflow).
+# Delete these lines if you ever export to macOS / Linux / Android / iOS.
+addons/gd-eos/bin/macos/
+addons/gd-eos/bin/linux/
+addons/gd-eos/bin/android/
+addons/gd-eos/bin/ios/
+addons/godot_wry/bin/universal-apple-darwin/
+addons/godot_wry/bin/x86_64-unknown-linux-gnu/
+
+# Tooling noise
+.claude_snapshot.json
+.DS_Store
+Thumbs.db

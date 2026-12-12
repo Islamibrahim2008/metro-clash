@@ -1,0 +1,34 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/hud/enemy_bar_under.png" id="t_enemy_bar_under"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/enemy_bar_fill.png" id="t_enemy_bar_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/warn_icon.png" id="t_warn_icon"]
+
+[node name="EnemyBar" type="Control"]
+mouse_filter = 2
+layout_mode = 3
+anchors_preset = 0
+offset_right = 56.0
+offset_bottom = 10.0
+
+[node name="Bar" type="TextureProgressBar" parent="."]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 56.0
+offset_bottom = 10.0
+value = 100.0
+texture_under = ExtResource("t_enemy_bar_under")
+texture_progress = ExtResource("t_enemy_bar_fill")
+texture_progress_offset = Vector2(2, 2)
+tint_progress = Color(0.86, 0.1, 0.1, 1)
+
+[node name="Warn" type="TextureRect" parent="."]
+layout_mode = 1
+offset_left = 18.0
+offset_top = -36.0
+offset_right = 38.0
+offset_bottom = -4.0
+texture = ExtResource("t_warn_icon")
+expand_mode = 1
+visible = false

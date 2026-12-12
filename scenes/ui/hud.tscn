@@ -1,0 +1,580 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="s_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/portrait_default.png" id="t_portrait_default"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/frame_portrait.png" id="t_frame_portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/bar_trail.png" id="t_bar_trail"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/bar_under.png" id="t_bar_under"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/bar_fill.png" id="t_bar_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/panel_dark.png" id="t_panel_dark"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/coin.png" id="t_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/minimap_frame.png" id="t_minimap_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/dot_player.png" id="t_dot_player"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/enemy_bar_under.png" id="t_enemy_bar_under"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/enemy_bar_fill.png" id="t_enemy_bar_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/dpad_btn.png" id="t_dpad_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/dpad_btn_pressed.png" id="t_dpad_btn_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_arrow_up.png" id="t_icon_arrow_up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_arrow_down.png" id="t_icon_arrow_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_arrow_left.png" id="t_icon_arrow_left"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_arrow_right.png" id="t_icon_arrow_right"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/btn_circle.png" id="t_btn_circle"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/btn_circle_pressed.png" id="t_btn_circle_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_punch.png" id="t_icon_punch"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_kick.png" id="t_icon_kick"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_jump.png" id="t_icon_jump"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_run.png" id="t_icon_run"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud/icon_dodge.png" id="t_icon_dodge"]
+
+[sub_resource type="LabelSettings" id="ls_big"]
+font_size = 64
+font_color = Color(1, 0.85, 0.2, 1)
+outline_size = 12
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="ls_mid"]
+font_size = 26
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="ls_gold"]
+font_size = 26
+font_color = Color(1, 0.85, 0.2, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="ls_banner"]
+font_size = 44
+font_color = Color(1, 0.9, 0.3, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[node name="HUD" type="CanvasLayer"]
+layer = 20
+script = ExtResource("s_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+texture_filter = 1
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="TopLeft" type="Control" parent="Root"]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 416.0
+offset_bottom = 90.0
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Root/TopLeft"]
+layout_mode = 1
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 68.0
+offset_bottom = 68.0
+texture = ExtResource("t_portrait_default")
+expand_mode = 1
+unique_name_in_owner = true
+
+[node name="PortraitFrame" type="TextureRect" parent="Root/TopLeft"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 72.0
+offset_bottom = 72.0
+texture = ExtResource("t_frame_portrait")
+expand_mode = 1
+
+[node name="BarTrail" type="TextureProgressBar" parent="Root/TopLeft"]
+layout_mode = 1
+offset_left = 84.0
+offset_top = 8.0
+offset_right = 392.0
+offset_bottom = 40.0
+unique_name_in_owner = true
+value = 100.0
+texture_progress = ExtResource("t_bar_trail")
+texture_progress_offset = Vector2(6, 6)
+texture_under = ExtResource("t_bar_under")
+
+[node name="BarFill" type="TextureProgressBar" parent="Root/TopLeft"]
+layout_mode = 1
+offset_left = 84.0
+offset_top = 8.0
+offset_right = 392.0
+offset_bottom = 40.0
+unique_name_in_owner = true
+value = 100.0
+texture_progress = ExtResource("t_bar_fill")
+texture_progress_offset = Vector2(6, 6)
+
+[node name="TopRight" type="Control" parent="Root"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -166.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 200.0
+mouse_filter = 2
+
+[node name="CoinPanel" type="NinePatchRect" parent="Root/TopRight"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 150.0
+offset_bottom = 40.0
+texture = ExtResource("t_panel_dark")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="CoinIcon" type="TextureRect" parent="Root/TopRight/CoinPanel"]
+layout_mode = 1
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 40.0
+offset_bottom = 36.0
+texture = ExtResource("t_coin")
+expand_mode = 1
+
+[node name="CoinLabel" type="Label" parent="Root/TopRight/CoinPanel"]
+layout_mode = 1
+offset_left = 44.0
+offset_top = 0.0
+offset_right = 142.0
+offset_bottom = 40.0
+text = "0"
+label_settings = SubResource("ls_mid")
+horizontal_alignment = 2
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="Minimap" type="Control" parent="Root/TopRight"]
+layout_mode = 1
+offset_left = 5.0
+offset_top = 48.0
+offset_right = 145.0
+offset_bottom = 188.0
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Frame" type="TextureRect" parent="Root/TopRight/Minimap"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 140.0
+offset_bottom = 140.0
+texture = ExtResource("t_minimap_frame")
+expand_mode = 1
+
+[node name="Dots" type="Control" parent="Root/TopRight/Minimap"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 140.0
+offset_bottom = 140.0
+clip_contents = true
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="PlayerDot" type="TextureRect" parent="Root/TopRight/Minimap"]
+layout_mode = 1
+offset_left = 63.0
+offset_top = 63.0
+offset_right = 77.0
+offset_bottom = 77.0
+texture = ExtResource("t_dot_player")
+expand_mode = 1
+
+[node name="Combo" type="Control" parent="Root"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.36
+anchor_right = 1.0
+anchor_bottom = 0.36
+offset_left = -260.0
+offset_top = 0.0
+offset_right = -24.0
+offset_bottom = 140.0
+visible = false
+pivot_offset = Vector2(236, 0)
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="ComboCount" type="Label" parent="Root/Combo"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 236.0
+offset_bottom = 76.0
+text = "0"
+label_settings = SubResource("ls_big")
+horizontal_alignment = 2
+unique_name_in_owner = true
+
+[node name="HitsLabel" type="Label" parent="Root/Combo"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 66.0
+offset_right = 236.0
+offset_bottom = 96.0
+text = "HITS"
+label_settings = SubResource("ls_mid")
+horizontal_alignment = 2
+
+[node name="ComboRating" type="Label" parent="Root/Combo"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 96.0
+offset_right = 236.0
+offset_bottom = 126.0
+text = ""
+label_settings = SubResource("ls_gold")
+horizontal_alignment = 2
+unique_name_in_owner = true
+
+[node name="ComboTimer" type="TextureProgressBar" parent="Root/Combo"]
+layout_mode = 1
+offset_left = 56.0
+offset_top = 130.0
+offset_right = 236.0
+offset_bottom = 140.0
+value = 100.0
+texture_under = ExtResource("t_enemy_bar_under")
+texture_progress = ExtResource("t_enemy_bar_fill")
+nine_patch_stretch = true
+stretch_margin_left = 2
+stretch_margin_right = 2
+stretch_margin_top = 2
+stretch_margin_bottom = 2
+tint_progress = Color(1, 0.8, 0.2, 1)
+unique_name_in_owner = true
+
+[node name="Banner" type="Control" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 0.0
+offset_top = 110.0
+offset_right = 0.0
+offset_bottom = 174.0
+visible = false
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Bg" type="ColorRect" parent="Root/Banner"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+color = Color(0, 0, 0, 0.55)
+mouse_filter = 2
+
+[node name="BannerLabel" type="Label" parent="Root/Banner"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+text = ""
+label_settings = SubResource("ls_banner")
+horizontal_alignment = 1
+vertical_alignment = 1
+unique_name_in_owner = true
+
+[node name="EnemiesLabel" type="Label" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 0.0
+offset_top = 12.0
+offset_right = 0.0
+offset_bottom = 44.0
+text = ""
+label_settings = SubResource("ls_mid")
+horizontal_alignment = 1
+visible = false
+unique_name_in_owner = true
+
+[node name="EnemyBars" type="Control" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+unique_name_in_owner = true
+
+[node name="Touch" type="Control" parent="Root"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+visible = false
+unique_name_in_owner = true
+
+[node name="Up" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 114.0
+offset_top = -258.0
+offset_right = 186.0
+offset_bottom = -186.0
+texture_normal = ExtResource("t_dpad_btn")
+texture_pressed = ExtResource("t_dpad_btn_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "move_forward"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Up"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_arrow_up")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Down" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 114.0
+offset_top = -114.0
+offset_right = 186.0
+offset_bottom = -42.0
+texture_normal = ExtResource("t_dpad_btn")
+texture_pressed = ExtResource("t_dpad_btn_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "move_back"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Down"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_arrow_down")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Left" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 42.0
+offset_top = -186.0
+offset_right = 114.0
+offset_bottom = -114.0
+texture_normal = ExtResource("t_dpad_btn")
+texture_pressed = ExtResource("t_dpad_btn_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "move_left"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Left"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_arrow_left")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Right" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 186.0
+offset_top = -186.0
+offset_right = 258.0
+offset_bottom = -114.0
+texture_normal = ExtResource("t_dpad_btn")
+texture_pressed = ExtResource("t_dpad_btn_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "move_right"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Right"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_arrow_right")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Punch" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -181.0
+offset_top = -191.0
+offset_right = -69.0
+offset_bottom = -79.0
+texture_normal = ExtResource("t_btn_circle")
+texture_pressed = ExtResource("t_btn_circle_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "punch"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Punch"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_punch")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Kick" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -292.0
+offset_top = -137.0
+offset_right = -208.0
+offset_bottom = -53.0
+texture_normal = ExtResource("t_btn_circle")
+texture_pressed = ExtResource("t_btn_circle_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "kick"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Kick"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_kick")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Jump" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -147.0
+offset_top = -312.0
+offset_right = -63.0
+offset_bottom = -228.0
+texture_normal = ExtResource("t_btn_circle")
+texture_pressed = ExtResource("t_btn_circle_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "jump"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Jump"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_jump")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Run" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -277.0
+offset_top = -267.0
+offset_right = -193.0
+offset_bottom = -183.0
+texture_normal = ExtResource("t_btn_circle")
+texture_pressed = ExtResource("t_btn_circle_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "run"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Run"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_run")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Dodge" type="TextureButton" parent="Root/Touch"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -396.0
+offset_top = -101.0
+offset_right = -324.0
+offset_bottom = -29.0
+texture_normal = ExtResource("t_btn_circle")
+texture_pressed = ExtResource("t_btn_circle_pressed")
+ignore_texture_size = true
+stretch_mode = 0
+focus_mode = 0
+metadata/action = "dodge"
+
+[node name="Icon" type="TextureRect" parent="Root/Touch/Dodge"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+texture = ExtResource("t_icon_dodge")
+expand_mode = 1
+mouse_filter = 2
