@@ -383,11 +383,16 @@ func _follow_ground(delta: float) -> void:
 	var s := -position.z
 	var rx := R.road_x(position.z)
 	var u := position.x - rx
-	var lim := R.limits(s)
-	if u < lim.x + 1.0 or u > lim.y - 1.0:
+	# The playable strip is the asphalt + a 1 m shoulder. Letting the car wander onto the
+	# sidewalk/grass made it wallow at 20 km/h, drop off the kerb and point at random angles.
+	var edge := R.half_w(s) + 1.0
+	var lim := Vector2(-edge, edge)
+	if R.on_bridge(s) or R.in_tunnel(s):
+		lim = R.limits(s)
+	if u < lim.x or u > lim.y:
 		var side := -1.0 if u < 0.0 else 1.0
-		var edge := (lim.x + 1.0) if u < 0.0 else (lim.y - 1.0)
-		position.x = rx + edge
+		var e := lim.x if u < 0.0 else lim.y
+		position.x = rx + e
 		var tangent := Vector3(-R.road_dx(position.z), 0, -1).normalized()
 		var normal := Vector3(-tangent.z, 0, tangent.x)     # points to +u
 		var into := vel.dot(normal) * side
@@ -403,8 +408,14 @@ func _follow_ground(delta: float) -> void:
 				yaw_rate *= 0.5
 	var x := position.x
 	var z := position.z
-	position.y = R.ground_y(x, z)
-	offroad = absf(x - rx) > R.half_w(s) + 0.6 and not R.on_bridge(s) and not covered
+	# Vertical follow: snapping to ground_y() every substep made the whole car bob and
+	# "drop" wherever the ground function changes slope. Spring it, snap only on big steps.
+	var gy := R.ground_y(x, z)
+	if absf(gy - position.y) > 1.5:
+		position.y = gy
+	else:
+		position.y = lerpf(position.y, gy, 1.0 - exp(-delta * 16.0))
+	offroad = absf(x - rx) > R.half_w(s) + 0.4 and not R.on_bridge(s) and not covered
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw)) * 1.35
 	var side_v := Vector3(cos(yaw), 0, -sin(yaw)) * 0.85
 	var p := atan2(R.ground_y(x + fwd.x, z + fwd.z) - R.ground_y(x - fwd.x, z - fwd.z), 2.7)

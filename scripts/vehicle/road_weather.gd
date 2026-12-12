@@ -123,7 +123,7 @@ func set_quality(q: int) -> void:
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_max_distance = 200.0
 	attrs.dof_blur_far_enabled = q >= 1
-	sun.directional_shadow_max_distance = [55.0, 140.0, 220.0][q]
+	sun.directional_shadow_max_distance = [45.0, 140.0, 220.0][q]
 	var vp := get_viewport()
 	vp.msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
 	# the project PostFX already runs FXAA inside ps1_post.gdshader: never pay for it twice

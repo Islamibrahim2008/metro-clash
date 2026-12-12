@@ -498,7 +498,7 @@ func _vegetation(root: Node3D, s0: float) -> void:
 					crowns[rng.randi() % 3].append(xf)
 					_collider(root, pos, 0.25)
 			for k in range(3):
-				_multi(root, meshes["crown"], leaf_mats[k], crowns[k])
+				_multi(root, meshes["crown"], leaf_mats[k], crowns[k], 0.0, false)
 		R.MOUNTAIN:
 			var pines: Array = []
 			var far_pines: Array = []
@@ -511,7 +511,7 @@ func _vegetation(root: Node3D, s0: float) -> void:
 						trunks.append(xf.scaled_local(Vector3(1, 0.6, 1)))
 					else:
 						far_pines.append(xf)
-			_multi(root, meshes["pine"], pine_mat, pines)
+			_multi(root, meshes["pine"], pine_mat, pines, 0.0, false)
 			_multi(root, meshes["pine"], pine_mat, far_pines, 0.0, false)
 		R.COAST:
 			var palms: Array = []
@@ -743,7 +743,8 @@ func _tower(root: Node3D, s: float, side: float, far: bool) -> void:
 		lb.pixel_size = 0.009
 		lb.outline_size = 0
 		var c := Color.from_hsv(rng.randf(), 0.85, 1.0)
-		lb.modulate = Color(c.r * 2.2, c.g * 2.2, c.b * 2.2)
+		lb.modulate = Color(c.r * 1.3 + 0.25, c.g * 1.3 + 0.25, c.b * 1.3 + 0.25)
+		lb.shaded = true
 		lb.position = pos + Basis(Vector3.UP, yaw) * Vector3(-side * (depth * 0.5 + 0.15), -h * 0.5 + 5.2, 0)
 		lb.rotation.y = yaw - side * PI * 0.5
 		root.add_child(lb)
