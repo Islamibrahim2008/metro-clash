@@ -70,9 +70,9 @@ static func paint(root: Node, color: Color) -> void:
 					var d := m.duplicate() as BaseMaterial3D
 					d.albedo_color = m.albedo_color * color
 					d.roughness = minf(d.roughness, 0.28)
-					d.metallic = maxf(d.metallic, 0.3)
+					d.metallic = minf(maxf(d.metallic, 0.1), 0.2)
 					d.clearcoat_enabled = true
-					d.clearcoat = 1.0
+					d.clearcoat = 0.5
 					d.clearcoat_roughness = 0.04
 					mi.set_surface_override_material(s, d)
 	for c in root.get_children():

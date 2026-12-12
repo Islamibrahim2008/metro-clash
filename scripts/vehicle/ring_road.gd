@@ -17,7 +17,7 @@ var cam: Camera3D
 var hud: HudS
 var tod := 16.6
 var cam_mode := 0
-@export_enum("0 Integrated", "1 Dedicated", "2 Ultra") var graphics_quality := 0
+@export_enum("0 Integrated", "1 Dedicated", "2 Ultra") var graphics_quality := 2
 var lights_mode := 0
 var odo := 0.0
 var traffic_on := true
@@ -34,6 +34,9 @@ var _ft := 0.0
 var _fn := 0
 
 func _ready() -> void:
+	# Everything here (car, camera, traffic, world) is moved from _process, so engine physics
+	# interpolation would fight it and make objects step forward, jump ahead and snap back.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	process_priority = 100   # run after the car so the camera never lags a frame
 	_fps_log = "--fps-log" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
@@ -94,6 +97,8 @@ func _apply_quality() -> void:
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = [0.62, 0.78, 1.0][graphics_quality]
 	cam.far = [900.0, 1600.0, 2500.0][graphics_quality]
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][graphics_quality]
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if graphics_quality == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
 	var postfx := get_node_or_null("/root/PostFX")
 	if postfx != null:
 		postfx.set_option("motion_blur", false)   # full-screen re-projection: never worth it here
@@ -242,7 +247,7 @@ func _update_camera(delta: float) -> void:
 	# ---- heading: the nose, blended towards the real travel direction while sliding
 	var v := Vector3(car.vel.x, 0.0, car.vel.z)
 	var head := car.yaw
-	if v.length() > 3.0:
+	if v.length() > 3.0 and car.speed_ms > 0.0:
 		head = lerp_angle(car.yaw, atan2(-v.x, -v.z), 0.45)
 	var base_d := 6.0 if cam_mode == 0 else 9.4
 	var base_h := 2.05 if cam_mode == 0 else 3.4

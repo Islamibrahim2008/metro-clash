@@ -25,10 +25,10 @@ const WHEEL_SPIN_SIGN := 1.0           # set -1.0 if wheels spin backwards
 # ---- driver aids (toggle in game: G cycle, 1 ABS, 2 TCS, 3 steer assist, 4 brake assist, M gearbox)
 var abs_on := true
 var tcs_on := true
-var steer_assist := false
+var steer_assist := true
 var brake_assist := true
 var manual := false
-var assist_level := 1
+var assist_level := 2
 var abs_flash := 0.0
 var tcs_flash := 0.0
 
@@ -317,7 +317,7 @@ func _drive(delta: float) -> void:
 	if steer_assist and vf > 6.0:
 		var beta := atan2(-vl, maxf(absf(vf), 3.0))   # velocity direction vs heading (left positive)
 		st_target += clampf(beta * 0.9, -0.25, 0.25)  # automatic counter-steer in slides
-	var rate := 2.6 if absf(st_target) > absf(steer_cur) else 4.5
+	var rate := 4.5 if absf(st_target) > absf(steer_cur) else 7.0
 	steer_cur = move_toward(steer_cur, st_target, rate * delta)
 	var target_yr := 0.0
 	if absf(vf) > 0.1:
@@ -325,12 +325,12 @@ func _drive(delta: float) -> void:
 	var front_lat := sqrt(maxf(grip_f * grip_f - pow(0.65 * dec, 2.0), 0.0))
 	if front_lock:
 		front_lat *= 0.3
-	var max_yr := front_lat * 2.0 / maxf(absf(vf), 1.0)
+	var max_yr := front_lat * 2.6 / maxf(absf(vf), 1.0)
 	if hand:
 		target_yr *= 1.4
 		max_yr *= 1.5
 	target_yr = clampf(target_yr, -max_yr, max_yr)
-	yaw_rate = lerpf(yaw_rate, target_yr, 1.0 - exp(-delta * 7.0))
+	yaw_rate = lerpf(yaw_rate, target_yr, 1.0 - exp(-delta * 10.0))
 	yaw += yaw_rate * delta
 	# ---- tyres: remove lateral slip, limited by what the rear/front axles can give
 	fwd = Vector3(-sin(yaw), 0, -cos(yaw))
@@ -342,7 +342,7 @@ func _drive(delta: float) -> void:
 	var beta_abs := absf(atan2(vl2, maxf(absf(vf2), 2.0)))
 	var slide_fall := 1.0 - 0.3 * clampf((beta_abs - 0.25) / 0.35, 0.0, 1.0)
 	var lat_cap := (rear_lat * rear_scale * (0.35 if hand else 1.0) + 0.9 * front_lat) * slide_fall
-	var grip_rate := 2.0 if hand else 7.0
+	var grip_rate := 2.0 if hand else 9.0
 	var vl3 := vl2 * exp(-grip_rate * delta)
 	var removed := clampf(vl2 - vl3, -lat_cap * delta, lat_cap * delta)
 	vl3 = vl2 - removed
@@ -355,24 +355,37 @@ func _drive(delta: float) -> void:
 	if abs_now or tcs_now or rear_scale < 1.0:
 		squeal = maxf(squeal, 0.5)
 	# ---- move + collide
+	# move_and_slide() always integrates with the FULL frame delta, not our sub-step, so the car
+	# travelled 2x-4x too far and jittered whenever the sub-step count changed. move_and_collide
+	# takes an explicit motion, so the distance is exactly vel * h at any frame rate.
 	scrape = 0.0
 	rotation = Vector3(0, yaw, 0)
-	velocity = vel
-	move_and_slide()
-	if get_slide_collision_count() > 0:
-		var after := velocity
-		after.y = 0.0
-		var lost := vel.length() - after.length()
-		vel = after * 0.985
+	var speed_before := vel.length()
+	var rem := vel * delta
+	var hit := false
+	for i in 3:
+		var col := move_and_collide(rem)
+		if col == null:
+			break
+		hit = true
+		var n := col.get_normal()
+		n.y = 0.0
+		if n.length() < 0.001:
+			break
+		n = n.normalized()
+		if i == 0:
+			scrape_pos = col.get_position()
+		vel = vel.slide(n)
+		rem = col.get_remainder().slide(n)
+	vel.y = 0.0
+	if hit:
+		var lost := speed_before - vel.length()
+		vel *= 0.985
 		if lost > 4.0:
 			yaw_rate *= 0.5
 			impact_cam = maxf(impact_cam, clampf(lost / 14.0, 0.2, 1.0))
 			scrape = 1.0
-			scrape_pos = get_slide_collision(0).get_position()
 			impact = maxf(impact, clampf(lost / 12.0, 0.3, 1.0))
-	else:
-		vel = velocity
-		vel.y = 0.0
 	_follow_ground(delta)
 	linear_velocity = vel
 	for tl in tail_lights:
@@ -429,7 +442,7 @@ func _process(delta: float) -> void:
 	# Fixed-max-step simulation: the car always advances in steps of <= 1/60 s (max 4 per
 	# frame), so handling, grip and braking feel identical at 30, 60 or 144 fps and a frame
 	# spike can never teleport the car. Buttons are only sampled on the first step.
-	var steps := clampi(ceili(delta / 0.0166), 1, 4)
+	var steps := clampi(ceili(delta / 0.0175), 1, 4)
 	var h := minf(delta, 0.1) / float(steps)
 	_input_frame = true
 	for i in steps:
