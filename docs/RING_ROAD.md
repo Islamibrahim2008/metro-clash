@@ -38,6 +38,19 @@ can be rebound in the editor.
   so the PS1 grade is never applied twice.
 - Shader globals: `wetness`, `rain_amt`, `night` (declared in `project.godot`).
 
+## Performance (measured on Islam's laptop: Intel UHD, 1280×720, Forward+)
+- Drive scene: ~30 fps / 33 ms, ~450 draw calls, 0 script errors.
+- For comparison the same machine runs `maasra_level.tscn` at ~11 fps (90 ms) — the
+  laptop, not the code, is the ceiling here.
+- Preset `graphics_quality` (0 default / 1 / 2, key **O** in game):
+  0 = 0.6× internal render scale, no SSAO/SSR/SSIL/SDFGI/volumetric fog/glow, 55 m shadows,
+  1200 rain particles, 8 traffic cars, 5 chunks ahead, emissive-only street lamps,
+  PostFX motion blur off; 1/2 raise all of it back.
+- Car simulation is fixed-step (≤1/60 s, max 4 steps/frame) so handling is identical at
+  30 or 144 fps, and `physics_interpolation_mode = OFF` on the car so the mesh can never
+  lag the camera.
+- Profiling: run the scene with `-- --fps-log` and add `--dbg=nopost,noshadow,noworld,nosky,noautoloads`.
+
 ## Next phases
 2. Cairo re-skin + real integration: Ring Road chase as a story level / minigame
    (`MinigameBase`, co-op driver + shooters, checkpoints, Arabic HUD, our buildings).

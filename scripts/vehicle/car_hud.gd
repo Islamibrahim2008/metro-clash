@@ -14,6 +14,7 @@ var abs_on := true
 var tcs_on := true
 var abs_active := false
 var tcs_active := false
+var fps := 0
 var help_t := 25.0
 
 func _ready() -> void:
@@ -66,6 +67,7 @@ func _draw() -> void:
 	_aid(f, c + Vector2(-100, 62), "ABS", abs_on, abs_active)
 	_aid(f, c + Vector2(50, 62), "TCS", tcs_on, tcs_active)
 	_txt(f, Vector2(vp.x - 220.0, 42.0), clock_txt, 190.0, 28, Color(1, 1, 1, 0.9), HORIZONTAL_ALIGNMENT_RIGHT)
+	_txt(f, Vector2(vp.x - 220.0, 66.0), "%d fps" % fps, 190.0, 16, Color(0.55, 1.0, 0.65, 0.85), HORIZONTAL_ALIGNMENT_RIGHT)
 	_txt(f, Vector2(24.0, 38.0), "%.1f km" % odo_km, 300.0, 26, Color(1, 1, 1, 0.9), HORIZONTAL_ALIGNMENT_LEFT)
 	_txt(f, Vector2(24.0, 64.0), cam_txt, 500.0, 14, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_LEFT)
 	_txt(f, Vector2(24.0, 84.0), assists_txt, 600.0, 13, Color(1, 1, 1, 0.45), HORIZONTAL_ALIGNMENT_LEFT)

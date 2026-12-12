@@ -4,7 +4,7 @@ extends Node3D
 
 const U := preload("res://scripts/vehicle/car_util.gd")
 const R := preload("res://scripts/vehicle/road_path.gd")
-const COUNT := 16
+var count := 8        # cars on the road (the level root raises this on strong GPUs)
 const A_MAX := 2.4
 const B_COMF := 3.5
 const STOP_LINE := 56.0
@@ -23,7 +23,7 @@ func setup(t: Node3D, w: Node3D) -> void:
 	brake_mesh.size = Vector3(0.34, 0.12, 0.06)
 	var turn_mesh := BoxMesh.new()
 	turn_mesh.size = Vector3(0.12, 0.12, 0.4)
-	for k in range(COUNT):
+	for k in range(count):
 		var body := AnimatableBody3D.new()
 		body.sync_to_physics = false
 		var holder := U.make_car_model(4.6, 0.0)

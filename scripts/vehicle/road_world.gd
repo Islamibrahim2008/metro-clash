@@ -21,6 +21,10 @@ var chunks := {}
 var pending: Array = []
 var rng := RandomNumberGenerator.new()
 var traffic: TrafficS
+var traffic_count := 8       # set by the level root before setup()
+var cheap_lights := false    # low-end preset: emissive lamps only, no real OmniLights
+var ahead := 5               # chunks streamed in front of the car
+var behind := 1              # chunks kept behind it
 var bmodels: Array = []
 var signals: Array = []          # traffic lights
 var lamps_on := false
@@ -194,6 +198,7 @@ func set_horizon(haze: Color, fog: float, night: float) -> void:
 func setup(t: Node3D) -> void:
 	target = t
 	traffic = TrafficS.new()
+	traffic.count = traffic_count
 	add_child(traffic)
 	rebuild()
 	traffic.setup(t, self)
@@ -233,7 +238,7 @@ func _process(d: float) -> void:
 
 func set_night(night: float) -> void:
 	lamp_mat.emission_energy_multiplier = night * 7.0
-	var on := night > 0.15
+	var on := night > 0.15 and not cheap_lights
 	if on != lamps_on:
 		lamps_on = on
 		get_tree().set_group("lamp_lights", "visible", on)
@@ -259,13 +264,13 @@ func _update_signals() -> void:
 func _update_chunks(max_build: int) -> void:
 	var cur := floori(-target.global_position.z / L)
 	var built := 0
-	for d in range(0, AHEAD + 1):
-		for i in ([cur] if d == 0 else ([cur + d, cur - d] if d <= BEHIND else [cur + d])):
+	for d in range(0, ahead + 1):
+		for i in ([cur] if d == 0 else ([cur + d, cur - d] if d <= behind else [cur + d])):
 			if not chunks.has(i) and built < max_build:
 				chunks[i] = _build_chunk(i)
 				built += 1
 	for k in chunks.keys():
-		if k - cur > AHEAD + 1 or cur - k > BEHIND + 1:
+		if k - cur > ahead + 1 or cur - k > behind + 1:
 			(chunks[k] as Node3D).queue_free()
 			chunks.erase(k)
 

@@ -72,6 +72,7 @@ var headlights: Array[SpotLight3D] = []
 var tail_lights: Array[OmniLight3D] = []
 var playback: AudioStreamGeneratorPlayback
 var phase := 0.0
+var _input_frame := true
 var noise_lp := 0.0
 var out_lp := 0.0
 
@@ -175,30 +176,33 @@ func reset_on_road(z: float) -> void:
 	cruise_on = false
 	reset_physics_interpolation()
 
+func _just(action: String) -> bool:
+	return _input_frame and Input.is_action_just_pressed(action)
+
 func _drive(delta: float) -> void:
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
 	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var vf := vel.dot(fwd)
 	var vl := vel.dot(right)
 	var old_vf := vf
-	if Input.is_action_just_pressed("assists_cycle"):
+	if _just("assists_cycle"):
 		cycle_assists()
-	if Input.is_action_just_pressed("toggle_abs"):
+	if _just("toggle_abs"):
 		abs_on = not abs_on
-	if Input.is_action_just_pressed("toggle_tcs"):
+	if _just("toggle_tcs"):
 		tcs_on = not tcs_on
-	if Input.is_action_just_pressed("toggle_steer_assist"):
+	if _just("toggle_steer_assist"):
 		steer_assist = not steer_assist
-	if Input.is_action_just_pressed("toggle_brake_assist"):
+	if _just("toggle_brake_assist"):
 		brake_assist = not brake_assist
-	if Input.is_action_just_pressed("trans_toggle"):
+	if _just("trans_toggle"):
 		manual = not manual
 	var throttle := Input.get_action_strength("accelerate")
 	var brk := Input.get_action_strength("brake")
 	var hand := Input.is_action_pressed("handbrake")
 	if brk > 0.05 or hand:
 		cruise_on = false
-	if Input.is_action_just_pressed("cruise"):
+	if _just("cruise"):
 		cruise_on = not cruise_on
 		cruise_speed = maxf(vf, 10.0)
 	var t_cmd := throttle
@@ -216,8 +220,8 @@ func _drive(delta: float) -> void:
 	# ---- gearbox / rpm
 	var wheel_rpm := absf(vf) / (TAU * WHEEL_R) * 60.0
 	shift_cd -= delta
-	var up := Input.is_action_just_pressed("shift_up")
-	var down := Input.is_action_just_pressed("shift_down")
+	var up := _just("shift_up")
+	var down := _just("shift_down")
 	if manual:
 		if shift_cd <= 0.0:
 			if up and gear < 5:
@@ -411,7 +415,15 @@ func _follow_ground(delta: float) -> void:
 	rig.rotation = Vector3(slope_pitch, 0.0, slope_roll)
 
 func _process(delta: float) -> void:
-	_drive(minf(delta, 0.05))
+	# Fixed-max-step simulation: the car always advances in steps of <= 1/60 s (max 4 per
+	# frame), so handling, grip and braking feel identical at 30, 60 or 144 fps and a frame
+	# spike can never teleport the car. Buttons are only sampled on the first step.
+	var steps := clampi(ceili(delta / 0.0166), 1, 4)
+	var h := minf(delta, 0.1) / float(steps)
+	_input_frame = true
+	for i in steps:
+		_drive(h)
+		_input_frame = false
 	# body pitch / roll for weight transfer + tiny road vibration
 	var sp := clampf(absf(speed_ms) / 30.0, 0.0, 1.0)
 	vib_t += delta * (6.0 + sp * 10.0)

@@ -1,18 +1,16 @@
 # PROJECT_STATE (2026-12-12)
-## Status: REPO READY (git + LFS "metro-clash") — game code unchanged since audit
-- Repo: git "main", first commit 984771a, 823 files / 253 MB, 242 MB via LFS (266 files). Setup: docs/GIT_SETUP.md.
-- Ignored: .godot/, probe_out/, *.patch, *.zip, eos_config.cfg, tools/rigging/islam_static*, non-Windows addon bins.
-- eos_config.cfg is secret -> teammates get eos_config.cfg.example + private copy.
-- Audit: docs/PROTOTYPE_AUDIT.md (30 mechanics, phases, clips, decisions).
-- Validate: CLEAN — 35 files, 0 errors, 0 warnings.
-- Main scene: maasra_station.tscn (Surface only: Player + Backpack, no HUD/enemies/arena/checkpoint).
-- Full loop exists: maasra_level.tscn (Surface + Underground + checkpoint + ExitPlaza) but is NOT main.
-- Working: player core (move/run/jump/vault/hang, combo/kick/block/dodge, prop grab/throw), 2 enemy rigs + FSM/tokens/telegraph/VFX, HUD, arena waves, checkpoints, PS1 shaders.
-- Semi: input buffer/combo cancel, hit feedback (no player flash/SFX), camera (no lock-on), encounter lock, checkpoints only underground.
-- Missing: audio entirely, boss + phase 2, 3rd enemy, enemy grab/throw, player knockdown/getup, weapon props/pickups, pause/menu/game over, lock-on, lives.
-- Autoloads: GameState, AttackTokens.
-- Input actions: move_*, jump, run, punch, kick, block, dodge, grab(F), interact(E unused), pause(P unused), cam_*.
-- Collision: 1 world, 2 player, 3 enemy, 4 pickup. Player body mask=1 (asymmetric vs enemy mask=3).
-- Clips present: player idle walk run punch1 punch2 kick jump fall hit death block dodge grab throw hang vault; enemy1/enemy2 combat sets complete.
-- TODO next: Phase 1 = wire maasra_level.tscn as main with HUD/enemies/checkpoints/exit; then audio, boss/3rd enemy, hit feedback, pause/game over.
-- Do not start world/story until Phase 1–3 pass.
+## Status: RING ROAD drive mode ported + profiled (q0 ≈ 30 fps on Intel UHD; main level ≈ 11 fps)
+- Repo: git + LFS "metro-clash" (1 GB free LFS = ~3-4 full clones/month). Setup: docs/GIT_SETUP.md.
+- New scene: scenes/levels/ring_road.tscn (F6) — car physics, streaming road/world, traffic, weather/day-night.
+- Ported to scripts/vehicle/* (car_controller, road_path, road_world, traffic_car, road_weather, car_fx, car_hud, ring_road, road_geo, car_util) + shaders/vehicle/* + assets/models/highway/*.
+- Perf preset: ring_road.graphics_quality (0 default / 1 / 2, key O) → 0.6x render scale, no SSAO/SSR/SDFGI/volumetric/glow, 8 traffic, 5 chunks, emissive lamps.
+- Feel: car is fixed-step (<=1/60 s, max 4 substeps) + physics_interpolation_mode OFF → identical handling at any fps.
+- Post: only the project PostFX stack; bundled post.gdshader is OFF (never grade twice). Motion blur off in this scene.
+- 23 car input actions live in project.godot [input] (accelerate, brake, steer_*, handbrake, cruise, shift_*, toggle_*, reset_car, traffic_toggle, weather_cycle, quality_cycle, next_biome, time_skip, flip_model, toggle_lights, toggle_cam).
+- Shader globals added: wetness, night (rain_amt existed).
+- Fixed: removed dead autoload _mcp_game_helper (addon missing → 3 errors every launch).
+- Full loop exists: maasra_level.tscn (Surface + Underground + checkpoint + ExitPlaza).
+- Missing still: audio, boss + phase 2, 3rd enemy, player knockdown/getup, weapon props, pause/menu/game over, lock-on, lives.
+- Autoloads: GameState, AttackTokens, PauseMenu, Net, Lighting, Surfaces, EnvDecals, PostFX, Gfx, SceneGfx, Probe.
+- Collision: 1 world, 2 player, 3 enemy, 4 pickup.
+- TODO next: wire the drive scene into the game (MinigameBase co-op chase or story level), Cairo re-skin, Arabic HUD, chase boss.

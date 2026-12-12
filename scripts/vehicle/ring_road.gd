@@ -17,15 +17,25 @@ var cam: Camera3D
 var hud: HudS
 var tod := 16.6
 var cam_mode := 0
+@export_enum("0 Integrated", "1 Dedicated", "2 Ultra") var graphics_quality := 0
 var lights_mode := 0
 var odo := 0.0
 var traffic_on := true
 var cam_yaw := 0.0
 var cam_dist := 6.0
 var shake := 0.0
+var _fps_log := false
+var _dbg := {}
+var _ft := 0.0
+var _fn := 0
 
 func _ready() -> void:
 	process_priority = 100   # run after the car so the camera never lags a frame
+	_fps_log = "--fps-log" in OS.get_cmdline_user_args()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--dbg="):
+			for k in a.substr(6).split(","):
+				_dbg[k] = true
 	U.setup_input()
 	weather = WeatherS.new()
 	add_child(weather)
@@ -34,6 +44,11 @@ func _ready() -> void:
 	car.reset_on_road(0.0)
 	world = WG.new()
 	add_child(world)
+	# view budget from the graphics preset (0 = integrated GPU / weak laptop)
+	world.cheap_lights = graphics_quality == 0
+	world.ahead = 5 if graphics_quality == 0 else 7
+	world.behind = 1 if graphics_quality == 0 else 2
+	world.traffic_count = 8 if graphics_quality == 0 else 14
 	world.setup(car)
 	fx = FxS.new()
 	fx.car = car
@@ -50,7 +65,45 @@ func _ready() -> void:
 	layer.add_child(hud)
 	cam_yaw = car.yaw
 	weather.setup(car, cam)   # post-processing = the project-wide PostFX stack
+	_apply_quality()
 	_update_camera(1.0)
+
+## Graphics preset: 0 = integrated GPU (default), 1 = dedicated, 2 = ultra.
+## The car itself is simulated at a fixed step, so handling is identical on all three.
+func _apply_quality() -> void:
+	weather.set_quality(graphics_quality)
+	var low := graphics_quality == 0
+	world.cheap_lights = low
+	world.ahead = 5 if low else 7
+	world.behind = 1 if low else 2
+	# internal resolution: PS1 chunky pixels + a huge win on integrated GPUs
+	var vp := get_viewport()
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = [0.6, 0.75, 1.0][graphics_quality]
+	cam.far = [900.0, 1600.0, 2500.0][graphics_quality]
+	var postfx := get_node_or_null("/root/PostFX")
+	if postfx != null:
+		postfx.set_option("motion_blur", false)   # full-screen re-projection: never worth it here
+		postfx.set_option("bloom", true)
+		postfx.set_option("sharpen", true)
+	# profiling aids: run with `-- --dbg=nopost,noshadow,noworld`
+	if _dbg.has("nopost") and postfx != null:
+		for c in postfx.get_children():
+			if c is CanvasLayer:
+				(c as CanvasLayer).visible = false
+	if _dbg.has("noshadow"):
+		weather.sun.shadow_enabled = false
+	if _dbg.has("noworld"):
+		world.visible = false
+	if _dbg.has("nosky"):
+		weather.env.sky = null
+		weather.env.background_mode = Environment.BG_COLOR
+		weather.env.background_color = weather.horizon
+	if _dbg.has("noautoloads"):
+		for n in ["PostFX", "Lighting", "Gfx", "SceneGfx", "EnvDecals", "Surfaces"]:
+			var a := get_node_or_null("/root/" + n)
+			if a != null:
+				a.process_mode = Node.PROCESS_MODE_DISABLED
 
 func jump_to(s: float) -> void:
 	car.reset_on_road(-s)
@@ -78,7 +131,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("weather_cycle"):
 		weather.cycle_mode()
 	if Input.is_action_just_pressed("quality_cycle"):
-		weather.set_quality((weather.quality + 1) % 3)
+		graphics_quality = (graphics_quality + 1) % 3
+		_apply_quality()
 	if Input.is_action_just_pressed("next_biome"):
 		var s := -car.global_position.z
 		jump_to((floorf(s / R.BIOME_LEN) + 1.0) * R.BIOME_LEN + 60.0)
@@ -97,9 +151,28 @@ func _process(delta: float) -> void:
 	fx.update(delta, weather.wetness)
 	odo += car.linear_velocity.length() * delta
 	_update_hud()
+	_log_fps(delta)
+
+## Run the scene with `-- --fps-log` to print a stable average frame time every 2 seconds.
+func _log_fps(delta: float) -> void:
+	if not _fps_log:
+		return
+	_ft += delta
+	_fn += 1
+	if _ft < 2.0:
+		return
+	var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	print("[ring_road] avg %.1f fps | %.2f ms | process %.2f ms | physics %.2f ms | draw calls %d | q%d" % [
+		_fn / _ft, _ft * 1000.0 / _fn,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		calls, graphics_quality])
+	_ft = 0.0
+	_fn = 0
 
 func _update_hud() -> void:
 	hud.kmh = absf(car.speed_ms) * 3.6
+	hud.fps = Engine.get_frames_per_second()
 	hud.rpm = car.rpm
 	if car.speed_ms < -0.5:
 		hud.gear_txt = "R"

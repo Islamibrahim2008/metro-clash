@@ -111,6 +111,7 @@ func setup(c: Node3D, camera: Camera3D, layer: CanvasLayer = null) -> void:
 
 func set_quality(q: int) -> void:
 	quality = q
+	env.glow_enabled = q >= 1                 # the bloom pass is the first thing to cost frames
 	env.ssao_enabled = q >= 1
 	env.ssao_intensity = 2.2
 	env.ssr_enabled = q >= 1
@@ -122,11 +123,12 @@ func set_quality(q: int) -> void:
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_max_distance = 200.0
 	attrs.dof_blur_far_enabled = q >= 1
-	sun.directional_shadow_max_distance = [70.0, 140.0, 220.0][q]
+	sun.directional_shadow_max_distance = [55.0, 140.0, 220.0][q]
 	var vp := get_viewport()
 	vp.msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-	rain.amount = [2500, 6000, 10000][q]
+	# the project PostFX already runs FXAA inside ps1_post.gdshader: never pay for it twice
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	rain.amount = [1200, 5000, 9000][q]
 	probe.visible = q >= 1
 	if post_mat != null:
 		post_mat.set_shader_parameter("high_quality", q >= 1)
