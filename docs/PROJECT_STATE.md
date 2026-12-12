@@ -1,5 +1,8 @@
-# PROJECT_STATE (2026-12-07)
-## Status: AUDIT DONE — no code changes
+# PROJECT_STATE (2026-12-12)
+## Status: REPO READY (git + LFS "metro-clash") — game code unchanged since audit
+- Repo: git "main", first commit 984771a, 823 files / 253 MB, 242 MB via LFS (266 files). Setup: docs/GIT_SETUP.md.
+- Ignored: .godot/, probe_out/, *.patch, *.zip, eos_config.cfg, tools/rigging/islam_static*, non-Windows addon bins.
+- eos_config.cfg is secret -> teammates get eos_config.cfg.example + private copy.
 - Audit: docs/PROTOTYPE_AUDIT.md (30 mechanics, phases, clips, decisions).
 - Validate: CLEAN — 35 files, 0 errors, 0 warnings.
 - Main scene: maasra_station.tscn (Surface only: Player + Backpack, no HUD/enemies/arena/checkpoint).
