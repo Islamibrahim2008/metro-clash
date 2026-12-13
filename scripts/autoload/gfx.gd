@@ -69,6 +69,7 @@ var _probe_last: Vector3 = Vector3(1e6, 0, 0)
 var _probe_age: float = 99.0
 var _capturing: bool = false
 var _rain_fx: GPUParticles3D
+var _parked: bool = false
 
 
 func _ready() -> void:
@@ -78,9 +79,7 @@ func _ready() -> void:
 	_p = QUALITY[q]
 	_glass_shader = load(GLASS_SHADER) as Shader
 	_glow_shader = load(GLOW_SHADER) as Shader
-	RenderingServer.environment_set_ssr_roughness_quality(_p["ssr_rq"])
-	RenderingServer.environment_set_ssao_quality(_p["ssao_q"], true, 0.5, 2, 50.0, 300.0)
-	RenderingServer.environment_set_ssil_quality(_p["ssil_q"], true, 0.5, 4, 50.0, 300.0)
+	apply_globals()
 	if _p["probe"]:
 		_setup_probe()
 	if _p["rain_amount"] > 0:
@@ -98,6 +97,34 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_post(&"streak", _p["streak"])
 	set_weather(default_weather, 0.01)
+
+
+## Project-wide SSR / SSAO / SSIL quality. Re-run after a scene that changed them.
+func apply_globals() -> void:
+	RenderingServer.environment_set_ssr_roughness_quality(_p["ssr_rq"])
+	RenderingServer.environment_set_ssao_quality(_p["ssao_q"], true, 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssil_quality(_p["ssil_q"], true, 0.5, 4, 50.0, 300.0)
+
+
+# drive scene (root meta "gfx_off") has its own weather / probe / rain: park ours
+func _set_parked(on: bool) -> void:
+	if on == _parked:
+		return
+	_parked = on
+	var w := get_node_or_null("WeatherFX")
+	if w != null:
+		w.call("set_active", not on)
+	var a := get_node_or_null("AmbientFX")
+	if a != null:
+		a.set_process(not on)
+	if _probe != null:
+		_probe.visible = not on
+	if _rain_fx != null:
+		_rain_fx.visible = not on
+		if on:
+			_rain_fx.emitting = false
+	if on:
+		_queue.clear()
 
 
 # ---------------------------------------------------------------- environment
@@ -222,6 +249,10 @@ func _post(k: StringName, v: Variant) -> void:
 # ---------------------------------------------------------------- per-frame
 
 func _process(delta: float) -> void:
+	var off := get_tree().root.has_meta("gfx_off")
+	_set_parked(off)
+	if off:
+		return
 	_acc += delta
 	_probe_age += delta
 	_flush_queue()
@@ -475,6 +506,8 @@ func _setup_rain() -> void:
 # ---------------------------------------------------------------- vehicles: clear-coat paint + glass
 
 func _on_node_added(n: Node) -> void:
+	if _parked or get_tree().root.has_meta("gfx_off"):
+		return
 	if n is MeshInstance3D:
 		_queue.append([n, Engine.get_process_frames() + 3])
 

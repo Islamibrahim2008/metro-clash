@@ -70,6 +70,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not enabled:
 		return
+	if get_tree().root.has_meta("gfx_off"):   # drive scene owns its look
+		_free_dust()
+		_scene = get_tree().current_scene
+		return
 	var cam := get_viewport().get_camera_3d()
 	if _dust != null and cam != null:
 		_dust.global_position = cam.global_position

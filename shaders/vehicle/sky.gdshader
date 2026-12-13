@@ -7,7 +7,6 @@ uniform float cloud_cover = 0.4;
 uniform float night_amt = 0.0;
 uniform float flash = 0.0;
 uniform vec2 cloud_offset = vec2(0.0);
-uniform vec3 city_glow = vec3(0.0);   // warm sodium haze from the city below
 
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
@@ -46,8 +45,6 @@ void sky(){
 		ccol += sun_color * pow(mu, 6.0) * (1.0 - c) * 0.6 * sun_vis;
 		col = mix(col, ccol, c * smoothstep(0.0, 0.16, EYEDIR.y));
 	}
-	// night light pollution: strongest right on the horizon, gone by ~40 deg up
-	col += city_glow * pow(1.0 - clamp(EYEDIR.y, 0.0, 1.0), 4.0) * 1.4;
 	col = mix(col, horizon_color * 0.55, smoothstep(0.0, -0.25, EYEDIR.y));
 	col += vec3(0.55, 0.6, 0.8) * flash * (0.3 + up);
 	COLOR = col;

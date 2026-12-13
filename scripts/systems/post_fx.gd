@@ -65,6 +65,7 @@ var _pulse_tw: Tween
 var _opt := {"grain": true, "dither": true, "bloom": true, "sharpen": true, "fxaa": true, "motion_blur": true}
 var motion_blur_strength: float = 0.6
 var _prev_cam: Transform3D
+var _was_off: bool = false
 
 
 func _ready() -> void:
@@ -79,14 +80,36 @@ func _ready() -> void:
 	await get_tree().process_frame
 	if _mats.is_empty():
 		_create_layer()
+	apply_globals()
+	_refresh()
+
+
+## Viewport AA for this project (the post shader does FXAA). Re-run after a scene that changed it.
+func apply_globals() -> void:
 	var vp := get_viewport()
 	vp.msaa_3d = _q["msaa"]
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED   # the post shader does FXAA
-	_refresh()
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+
+
+func _set_layer_visible(v: bool) -> void:
+	if _primary == null or not is_instance_valid(_primary):
+		return
+	var cl := _primary.get_parent()
+	if cl is CanvasLayer:
+		(cl as CanvasLayer).visible = v
+	else:
+		(_primary as CanvasItem).visible = v
 
 
 # camera motion blur done in the post shader (no depth texture, safe on weak drivers)
 func _process(delta: float) -> void:
+	if get_tree().root.has_meta("gfx_off"):   # drive scene has its own post shader
+		_set_layer_visible(false)
+		_was_off = true
+		return
+	if _was_off:
+		_was_off = false
+		_set_layer_visible(true)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return

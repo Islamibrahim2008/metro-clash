@@ -2,9 +2,9 @@ extends Node3D
 # Traffic AI: keeps lanes, follows with a safe gap (IDM), brakes for the player and red
 # lights, overtakes by changing lanes with indicators, and has working brake lights.
 
-const U := preload("res://scripts/vehicle/car_util.gd")
-const R := preload("res://scripts/vehicle/road_path.gd")
-var count := 8        # cars on the road (the level root raises this on strong GPUs)
+const U := preload("res://scripts/vehicle/util.gd")
+const R := preload("res://scripts/vehicle/road.gd")
+const COUNT := 16
 const A_MAX := 2.4
 const B_COMF := 3.5
 const STOP_LINE := 56.0
@@ -13,35 +13,60 @@ var target: Node3D
 var world: Node3D
 var cars: Array = []
 var enabled := true
-var cheap := false     ## set by road_world from the graphics preset (no real headlight spots)
 var rng := RandomNumberGenerator.new()
 
 func setup(t: Node3D, w: Node3D) -> void:
 	target = t
 	world = w
 	rng.randomize()
-	cheap = world != null and bool(world.get("cheap_lights"))
-	for k in range(count):
+	var brake_mesh := BoxMesh.new()
+	brake_mesh.size = Vector3(0.34, 0.12, 0.06)
+	var turn_mesh := BoxMesh.new()
+	turn_mesh.size = Vector3(0.12, 0.12, 0.4)
+	for k in range(COUNT):
 		var body := AnimatableBody3D.new()
 		body.sync_to_physics = false
-		# one model, three silhouettes and a Cairo colour palette
-		var style := 0 if rng.randf() < 0.66 else (1 if rng.randf() < 0.55 else 2)
-		var holder := U.make_car_model(4.6, 0.0, U.random_paint(rng), style)
+		var holder := U.make_car_model(4.6, 0.0)
+		U.paint(holder, Color.from_hsv(rng.randf(), rng.randf_range(0.0, 0.75), rng.randf_range(0.25, 1.0)))
 		body.add_child(holder)
-		var sz := U.car_size(holder)
 		var cs := CollisionShape3D.new()
 		var shp := BoxShape3D.new()
-		shp.size = Vector3(sz.x * 0.96, sz.y * 0.92, sz.z * 0.96)
+		shp.size = Vector3(1.9, 1.3, 4.5)
 		cs.shape = shp
-		cs.position.y = sz.y * 0.5
+		cs.position.y = 0.75
 		body.add_child(cs)
-		var lights := U.build_lights(body, holder, not cheap)
+		var brake := _lamp(Color(1.0, 0.04, 0.02))
+		var head := _lamp(Color(1.0, 0.93, 0.75))
+		var turn_l := _lamp(Color(1.0, 0.5, 0.0))
+		var turn_r := _lamp(Color(1.0, 0.5, 0.0))
+		for sx in [-0.62, 0.62]:
+			_add(body, brake_mesh, brake, Vector3(sx, 0.78, 2.3))
+			_add(body, brake_mesh, head, Vector3(sx, 0.7, -2.3))
+		for sz in [-2.0, 2.05]:
+			_add(body, turn_mesh, turn_l, Vector3(-0.95, 0.75, sz))
+			_add(body, turn_mesh, turn_r, Vector3(0.95, 0.75, sz))
 		add_child(body)
-		var c := {"body": body, "holder": holder, "lights": lights, "brake": lights["brake"], "head": lights["head"], "tl": lights["tl"], "tr": lights["tr"], "spot": lights["spot"],
+		var c := {"body": body, "holder": holder, "brake": brake, "head": head, "tl": turn_l, "tr": turn_r,
 			"dir": 1.0 if k % 2 == 0 else -1.0, "lane": 0, "off": R.LANES[0], "s": 0.0, "v": 15.0,
 			"v0": 18.0, "cd": 0.0, "acc": 0.0}
 		cars.append(c)
 	reset()
+
+func _lamp(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color * 0.25
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = 0.0
+	return m
+
+func _add(body: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.add_child(mi)
 
 func reset() -> void:
 	for c in cars:
@@ -53,9 +78,6 @@ func reset() -> void:
 func flip() -> void:
 	for c in cars:
 		(c["holder"] as Node3D).rotation.y += PI
-		var rig := (c["lights"] as Dictionary)["root"] as Node3D
-		if rig != null:
-			rig.rotation.y += PI
 
 func set_enabled(on: bool) -> void:
 	enabled = on
@@ -167,9 +189,6 @@ func _process(delta: float) -> void:
 		_place(c, (c["off"] - before) / maxf(d, 0.001))
 		(c["brake"] as StandardMaterial3D).emission_energy_multiplier = 5.0 if (acc < -1.0 or c["v"] < 0.3) else night * 1.2
 		(c["head"] as StandardMaterial3D).emission_energy_multiplier = night * 6.0
-		var sp: SpotLight3D = c["spot"]
-		if sp != null:
-			sp.visible = night > 0.45
 		# offset growing = moving toward the outer lane, which is the driver's right
 		var moving: float = goal - c["off"]
 		(c["tr"] as StandardMaterial3D).emission_energy_multiplier = blink if moving > 0.15 else 0.0

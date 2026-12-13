@@ -1,7 +1,7 @@
 extends Node3D
 # Sky, sun, fog, rain, lightning, reflections, post-processing and graphics quality.
 
-const R := preload("res://scripts/vehicle/road_path.gd")
+const R := preload("res://scripts/vehicle/road.gd")
 const NAMES := ["Clear", "Cloudy", "Rain", "Storm", "Fog"]
 # cloud cover, rain, fog density, volumetric density
 const PRESETS := [
@@ -44,6 +44,7 @@ var rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	rng.randomize()
 	env = Environment.new()
+	env.set_meta("gfx", true)   # project Gfx/SceneGfx must not re-enhance this Environment
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	sky_mat = ShaderMaterial.new()
@@ -83,8 +84,6 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_blur = 1.2
-	sun.light_angular_distance = 0.9   # softer, PS2-era long shadows
-	sun.shadow_normal_bias = 1.4
 	add_child(sun)
 
 	_make_rain()
@@ -96,24 +95,20 @@ func _ready() -> void:
 	probe.intensity = 0.8
 	add_child(probe)
 
-## `layer` null = this scene uses the project-wide PostFX autoload instead of the
-## bundled post shader (one post stack only, so the PS1 grade is never applied twice).
-func setup(c: Node3D, camera: Camera3D, layer: CanvasLayer = null) -> void:
+func setup(c: Node3D, camera: Camera3D, layer: CanvasLayer) -> void:
 	car = c
 	cam = camera
-	if layer != null:
-		var rect := ColorRect.new()
-		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		post_mat = ShaderMaterial.new()
-		post_mat.shader = load("res://shaders/vehicle/post.gdshader")
-		rect.material = post_mat
-		layer.add_child(rect)
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post_mat = ShaderMaterial.new()
+	post_mat.shader = load("res://shaders/vehicle/post.gdshader")
+	rect.material = post_mat
+	layer.add_child(rect)
 	set_quality(quality)
 
 func set_quality(q: int) -> void:
 	quality = q
-	env.glow_enabled = q >= 1                 # the bloom pass is the first thing to cost frames
 	env.ssao_enabled = q >= 1
 	env.ssao_intensity = 2.2
 	env.ssr_enabled = q >= 1
@@ -125,15 +120,13 @@ func set_quality(q: int) -> void:
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_max_distance = 200.0
 	attrs.dof_blur_far_enabled = q >= 1
-	sun.directional_shadow_max_distance = [45.0, 140.0, 220.0][q]
+	sun.directional_shadow_max_distance = [70.0, 140.0, 220.0][q]
 	var vp := get_viewport()
 	vp.msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
-	# the project PostFX already runs FXAA inside ps1_post.gdshader: never pay for it twice
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-	rain.amount = [1200, 5000, 9000][q]
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	rain.amount = [2500, 6000, 10000][q]
 	probe.visible = q >= 1
-	if post_mat != null:
-		post_mat.set_shader_parameter("high_quality", q >= 1)
+	post_mat.set_shader_parameter("high_quality", q >= 1)
 
 func cycle_mode() -> void:
 	mode = mode + 1 if mode < NAMES.size() - 1 else -1
@@ -207,7 +200,7 @@ func update(delta: float, tod: float, cam_vel: Vector3) -> void:
 	if moon:
 		sun.rotation_degrees = Vector3(-(angle - 180.0), 35.0, 0.0)
 	sun.light_color = Color(0.45, 0.55, 0.85) if moon else sun_col
-	sun.light_energy = (0.32 if moon else clampf(elev * 3.0, 0.0, 1.5)) * (1.0 - overcast * 0.8)
+	sun.light_energy = (0.22 if moon else clampf(elev * 3.0, 0.0, 1.5)) * (1.0 - overcast * 0.8)
 	sun.light_volumetric_fog_energy = 1.0 + dusk * 2.0
 
 	var top := Color(0.006, 0.012, 0.035).lerp(Color(0.13, 0.32, 0.75), day).lerp(Color(0.16, 0.2, 0.45), dusk * 0.7)
@@ -229,16 +222,13 @@ func update(delta: float, tod: float, cam_vel: Vector3) -> void:
 	sky_mat.set_shader_parameter("night_amt", night)
 	sky_mat.set_shader_parameter("cloud_offset", cloud_off)
 	sky_mat.set_shader_parameter("flash", flash)
-	# warm sodium haze over the city after dark (gone in the desert)
-	var glow := Color(0.30, 0.19, 0.10) * night * (1.0 - overcast * 0.55) * lerpf(1.0, 0.25, desert)
-	sky_mat.set_shader_parameter("city_glow", glow)
 
 	env.fog_light_color = hor.darkened(tunnel * 0.85)
 	env.fog_density = fog * (1.0 - tunnel * 0.7)
 	env.fog_sky_affect = clampf(fog * 30.0, 0.05, 0.6)
 	env.volumetric_fog_density = vfog * (1.0 - tunnel * 0.6) * (1.0 + dusk * 0.5)
 	env.volumetric_fog_albedo = Color(0.9, 0.92, 0.95).lerp(Color(1.0, 0.75, 0.5), dusk)
-	env.ambient_light_energy = lerpf(2.1, 1.0, day) * (1.0 - tunnel * 0.85) + flash * 1.5
+	env.ambient_light_energy = lerpf(1.6, 1.0, day) * (1.0 - tunnel * 0.85) + flash * 1.5
 	env.adjustment_saturation = 1.08 - overcast * 0.18
 	env.adjustment_contrast = 1.04
 	env.tonemap_exposure = lerpf(1.15, 1.0, day)
@@ -266,8 +256,6 @@ func _lightning(delta: float) -> void:
 		flash_t = rng.randf_range(0.15, 0.3) if rng.randf() < 0.35 else rng.randf_range(4.0, 12.0)
 
 func _post(sun_dir: Vector3, elev: float, sun_col: Color, overcast: float, dusk: float) -> void:
-	if post_mat == null:
-		return
 	var speed: float = absf(car.speed_ms)
 	post_mat.set_shader_parameter("speed_blur", smoothstep(14.0, 60.0, speed))
 	var shafts := 0.0

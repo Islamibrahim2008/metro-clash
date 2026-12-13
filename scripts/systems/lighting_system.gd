@@ -49,18 +49,25 @@ func _ready() -> void:
 	if q == "":
 		q = "low" if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU else "high"
 	_p = PRESETS[q]
+	apply_globals()
+	get_tree().node_added.connect(_on_node_added)
+	for l in get_tree().root.find_children("*", "Light3D", true, false):
+		_tune_light(l as Light3D)
+
+
+## Project-wide shadow / volumetric settings. Re-run after a scene that changed them.
+func apply_globals() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(_p["atlas_dir"], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(_p["soft"])
 	RenderingServer.positional_soft_shadow_filter_set_quality(_p["soft"])
 	RenderingServer.environment_set_volumetric_fog_volume_size(_p["vol_size"], _p["vol_depth"])
 	RenderingServer.environment_set_volumetric_fog_filter_active(_p["vol_filter"])
 	get_viewport().positional_shadow_atlas_size = _p["atlas_pos"]
-	get_tree().node_added.connect(_on_node_added)
-	for l in get_tree().root.find_children("*", "Light3D", true, false):
-		_tune_light(l as Light3D)
 
 
 func _on_node_added(n: Node) -> void:
+	if get_tree().root.has_meta("gfx_off"):
+		return
 	if n is Light3D:
 		_tune_light.call_deferred(n)
 	elif rim_enabled and n is CharacterBody3D:
@@ -98,6 +105,8 @@ func _tune_light(l: Light3D) -> void:
 
 
 func _process(delta: float) -> void:
+	if get_tree().root.has_meta("gfx_off"):
+		return
 	_acc += delta
 	if _acc < 0.25:
 		return
