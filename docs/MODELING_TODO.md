@@ -3,7 +3,8 @@
 ## حالة الربط (2026-12-13)
 - **مربوط وشغال**: sign_maasra (9) · palm (16) · tree (4) · lamppost (11) · globe_lamp (24) · kiosk_small (كشك السطح) — عن طريق _env_model() + ENV_DIR في maasra_station.gd، والـ Props اتعاد بناؤه (LAYOUT_VERSION=4).
 - **ناقص ملف**: crate · shop_front · fence_panel → الكود بيرجع للشكل القديم لوحده.
-- **ناقص تكستشر**: assets/textures/platform_wall/ (basecolor/normal) → حيطة الرصيف لسه صناديق.
+- **اتعمل**: تكستشرات حيطة الرصيف دخلت assets/textures/platform_wall/ ومربوطة بـ UV صح (tile 4.2م) + normal map.
+- **اتصلح**: مقاسات lamppost/globe_lamp/kiosk/sign/palm/tree بقت uniform من ارتفاع حقيقي، والإضاءة بتتحسب من bbox الموديل.
 - **لسه صناديق**: كشك maasra_dressing · الكراسي · الشنطة · البايب.
 
 قواعد التصدير لكل ملف: Blender → GLB · 1 وحدة = 1 متر · الـ origin في **قاعدة** المجسم في النص (0,0,0) · الوجه الأمامي **+Z** · Apply Transform/Scale · من غير أرماتشر (إلا لو مكتوب) · PS1: ≤400 مثلث للبروب العادي، UV واحد، تكستشر 256 أو 512، بدون normal map.

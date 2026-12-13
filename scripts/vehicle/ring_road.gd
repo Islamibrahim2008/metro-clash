@@ -43,6 +43,10 @@ func _ready() -> void:
 		if a.begins_with("--dbg="):
 			for k in a.substr(6).split(","):
 				_dbg[k] = true
+		elif a.begins_with("--tod="):
+			tod = clampf(a.substr(6).to_float(), 0.0, 24.0)      # e.g. -- --tod=21.5
+		elif a.begins_with("--quality="):
+			graphics_quality = clampi(a.substr(10).to_int(), 0, 2)
 	U.setup_input()
 	weather = WeatherS.new()
 	add_child(weather)

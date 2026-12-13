@@ -68,8 +68,10 @@ var wheel_spin := 0.0
 var wheels: Array = []
 var body: Node3D
 var flip_pivot: Node3D
+var paint_color := Color(0.58, 0.09, 0.08)   ## player body paint
 var headlights: Array[SpotLight3D] = []
 var tail_lights: Array[OmniLight3D] = []
+var lit: Dictionary = {}   ## brake/head/turn lamp quads from car_util.build_lights
 var playback: AudioStreamGeneratorPlayback
 var phase := 0.0
 var _input_frame := true
@@ -91,16 +93,20 @@ func _ready() -> void:
 	add_child(rig)
 	body = Node3D.new()         # tilts with weight transfer
 	rig.add_child(body)
-	flip_pivot = U.make_car_model(4.6, 0.0)
+	flip_pivot = U.make_car_model(4.6, 0.0, paint_color)
 	body.add_child(flip_pivot)
-	U.paint(flip_pivot, Color.WHITE)
+	lit = U.build_lights(body, flip_pivot, false)
 	_find_wheels(flip_pivot)
-	for sx in [-0.7, 0.7]:
+	var sz := U.car_size(flip_pivot)
+	var lamp_y := maxf(sz.y * 0.36, 0.55)
+	for sx in [-sz.x * 0.33, sz.x * 0.33]:
 		var sp := SpotLight3D.new()
-		sp.position = Vector3(sx, 0.7, -2.2)
+		sp.position = Vector3(sx, lamp_y, -sz.z * 0.5 + 0.12)
 		sp.rotation_degrees.x = -5.0
 		sp.spot_range = 70.0
 		sp.spot_angle = 34.0
+		sp.spot_angle_attenuation = 1.3
+		sp.light_color = Color(1.0, 0.94, 0.82)
 		sp.light_energy = 7.0
 		sp.visible = false
 		sp.light_volumetric_fog_energy = 2.5
@@ -108,9 +114,9 @@ func _ready() -> void:
 		rig.add_child(sp)
 		headlights.append(sp)
 		var tl := OmniLight3D.new()
-		tl.position = Vector3(sx, 0.8, 2.5)
+		tl.position = Vector3(sx, lamp_y, sz.z * 0.5 - 0.08)
 		tl.light_color = Color(1.0, 0.05, 0.03)
-		tl.omni_range = 3.0
+		tl.omni_range = 3.2
 		tl.light_energy = 0.0
 		tl.shadow_enabled = false
 		rig.add_child(tl)
@@ -144,6 +150,15 @@ func set_headlights(on: bool) -> void:
 
 func flip_model() -> void:
 	flip_pivot.rotation.y += PI
+	# keep the lamps glued to the body they belong to
+	for s in headlights:
+		s.position.z = -s.position.z
+		s.rotation.y += PI
+	for t in tail_lights:
+		t.position.z = -t.position.z
+	var rig := lit.get("root") as Node3D
+	if rig != null:
+		rig.rotation.y += PI
 
 func cycle_assists() -> void:
 	assist_level = (assist_level + 1) % 3
@@ -388,8 +403,14 @@ func _drive(delta: float) -> void:
 			impact = maxf(impact, clampf(lost / 12.0, 0.3, 1.0))
 	_follow_ground(delta)
 	linear_velocity = vel
+	var braking := b_cmd > 0.01 or hand
 	for tl in tail_lights:
-		tl.light_energy = 1.5 if (b_cmd > 0.01 or hand) else (0.3 if lights_on else 0.0)
+		tl.light_energy = 1.5 if braking else (0.3 if lights_on else 0.0)
+	# the lamp quads read as dark boxes at night without their own emission
+	if not lit.is_empty():
+		var on := 1.0 if lights_on else 0.0
+		(lit["brake"] as StandardMaterial3D).emission_energy_multiplier = 4.5 if braking else on * 1.1
+		(lit["head"] as StandardMaterial3D).emission_energy_multiplier = on * 3.2
 
 # keep on the terrain, stop at guardrails and tunnel walls
 func _follow_ground(delta: float) -> void:

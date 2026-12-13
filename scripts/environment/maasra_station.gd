@@ -36,12 +36,19 @@ const BR_X := 44.5              # كوبري المشاة
 const BR_H := 6.4               # منسوب سطح الكوبري
 ## ممر السكة الغربي: مفيش أي عمارة جواه (الخندق + البوابة + مخرج محطة B). x, z, طول, عرض
 const RAIL_KEEPOUT: Array[Rect2] = [Rect2(-352.0, -20.0, 232.0, 48.0)]
-const LAYOUT_VERSION := 4          # لما يتغير، عناصر Props المحفوظة القديمة بتتبني من جديد
+const LAYOUT_VERSION := 5          # لما يتغير، عناصر Props المحفوظة القديمة بتتبني من جديد
 const STREET_DZ := PLAT_B_Z1 - 13.0   # إزاحة الشارع بسبب توسعة الرصيف B
 const STREET_LEN := 640.0
 const METRO_DIR := "res://assets/models/metro/"
 const ENV_DIR := "res://assets/models/environment/"
 const WALL_TEX := "res://assets/textures/platform_wall/platform_wall_"
+const WALL_TILE := 4.2            # metres per texture tile on the platform wall
+const LAMP_H := 7.5               # street lamp height in metres (model scaled by height)
+const GLOBE_H := 4.6              # platform globe lamp height
+const KIOSK_H := 2.4              # kiosk height
+const SIGN_W := 3.4               # station name board width
+const LAMP_HEAD_FRAC := Vector3(0.91, 0.985, 0.5)   # lamp head as a fraction of the model bbox
+const GLOBE_FRAC := Vector3(0.215, 0.95, 0.5)       # globe centre as a fraction of the model bbox
 const VEH_DIRS: Array[String] = [
 	"res://assets/models/environment/maasra/", "res://assets/models/environment/",
 	"res://assets/models/vehicles/", "res://assets/models/props/",
@@ -104,9 +111,10 @@ const MOSQUES: Array[Vector3] = [Vector3(75.0, -1.5, -55.5), Vector3(-180.0, -1.
 @export var moon_euler_deg: Vector3 = Vector3(-28.0, 155.0, 0.0)
 
 @export_group("Station Building")
-@export var sign_model_labels: bool = true  ## false لو موديل اللافتة عليه الكتابة أصلًا
-@export var lamppost_yaw: float = 0.0  ## 180 لو دراع العمود باصص الناحية الغلط
-@export var lamppost_arm_offset: float = 0.8  ## يزحزح العمود على Z لحد ما يبقى في مكانه
+@export var sign_model_labels: bool = false  ## false لو موديل اللافتة عليه الكتابة أصلًا
+@export var lamppost_yaw: float = -90.0  ## 180 لو دراع العمود باصص الناحية الغلط
+@export var lamppost_arm_offset: float = 0.0  ## يزحزح العمود على Z لحد ما يبقى في مكانه
+@export var kiosk_yaw: float = 0.0  ## turn the kiosk model (90/180/270)
 @export var shop_model_labels: bool = true  ## false لو موديل المحل عليه اسم أصلًا
 @export var use_glb_building: bool = true  ## true = موديل MasaraBuilding.glb بدل المبنى المبني بالكود
 @export var fence_blocks_player: bool = false  ## true = سور القضبان يمنع اللاعب من النزول
@@ -1223,13 +1231,13 @@ func _build_platforms() -> void:
 	var seg_len := HALF_LEN - bx
 	for sgn in [-1.0, 1.0]:
 		var cx: float = sgn * (bx + seg_len * 0.5)
-		_box(Vector3(cx, 1.1, PLAT_A_Z0 - 0.15), Vector3(seg_len, 4.2, 0.3), _m_platform_wall(), true)
+		_box(Vector3(cx, 1.1, PLAT_A_Z0 - 0.15), Vector3(seg_len, 4.2, 0.3), _m_platform_wall(seg_len, 4.2), true)
 		_box(Vector3(cx, 1.2, PLAT_A_Z0 + 0.015), Vector3(seg_len, 0.2, 0.03), stripe, false, null, Vector3.ZERO, false)
 		_box(Vector3(cx, 3.25, PLAT_A_Z0 - 0.15), Vector3(seg_len, 0.14, 0.5), cap)
 
 	# جدار + سور حديد خلف الرصيف B (ناحية الشارع)
 	var wz := PLAT_B_Z1 + 0.15
-	_box(Vector3(0, -0.05, wz), Vector3(length, 1.9, 0.3), _m_platform_wall(), true)
+	_box(Vector3(0, -0.05, wz), Vector3(length, 1.9, 0.3), _m_platform_wall(length, 1.9), true)
 	_box(Vector3(0, 0.45, wz - 0.165), Vector3(length, 0.2, 0.03), stripe, false, null, Vector3.ZERO, false)
 	if not _fence_panels(wz, 0.9):
 		var rail := _metal(Color(0.14, 0.15, 0.18), 0.35, 0.9)
@@ -1581,12 +1589,15 @@ func _apply_ps1_to_model(root: Node, brightness: float = -1.0) -> void:
 func _sign(pos: Vector3, yaw: float) -> void:
 	var holder := _new_prop("Sign", pos, yaw)
 	var dark := Color(0.07, 0.07, 0.09)
-	if _env_model(holder, "sign_maasra", Vector3(3.4, 1.8, 0.4), false, Vector3(0, -0.5, 0)):
+	var board := _env_fit(holder, "sign_maasra", 0, SIGN_W, 0.0, Vector3.ZERO)
+	if board != Vector3.ZERO:
+		var sy := board.y * 0.5
+		var sz := board.z * 0.5 + 0.012
 		if sign_model_labels:
 			for side in [1.0, -1.0]:
 				var ly := 0.0 if side > 0.0 else 180.0
-				_label("المعصرة", Vector3(0.95 * side, 0.0, 0.09 * side), 56, dark, ly, holder, true, 0.0105)
-				_label("El Maasra", Vector3(-0.95 * side, 0.0, 0.09 * side), 40, dark, ly, holder, false, 0.0095)
+				_label("المعصرة", Vector3(0.72 * side, sy, sz * side), 40, dark, ly, holder, true, 0.0075)
+				_label("El Maasra", Vector3(-0.72 * side, sy, sz * side), 30, dark, ly, holder, false, 0.006)
 		return
 	_box(Vector3.ZERO, Vector3(3.4, 1.0, 0.12), _flat(Color(0.86, 0.85, 0.8), Color(0.9, 0.88, 0.82), 0.2), false, holder, Vector3.ZERO, false)
 	_cyl(Vector3.ZERO, 0.3, 0.3, 0.15, _flat(dark), 16, holder, Vector3(90, 0, 0), false)
@@ -1630,7 +1641,8 @@ func _globe_lamp(pos: Vector3) -> void:
 	var holder := Node3D.new()
 	holder.position = pos
 	_gen.add_child(holder)
-	if not _env_model(holder, "globe_lamp", Vector3(1.4, 4.65, 0.8), false, Vector3.ZERO, 0.0, true):
+	var fitted := _env_fit(holder, "globe_lamp", 1, GLOBE_H, 0.0, Vector3.ZERO)
+	if fitted == Vector3.ZERO:
 		var pole := _metal(Color(0.78, 0.8, 0.82), 0.3, 0.95)
 		_cyl(Vector3(0, 2.1, 0), 0.07, 0.1, 4.2, pole, 8, holder)
 		_box(Vector3(0, 0.1, 0), Vector3(0.5, 0.2, 0.5), _m_stone(), false, holder)
@@ -1647,9 +1659,13 @@ func _globe_lamp(pos: Vector3) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(mi)
 		_box(Vector3(0, 4.15, 0), Vector3(0.9, 0.06, 0.06), pole, false, holder)
-	for gx in [-0.45, 0.45]:
-		_glow(Vector3(gx, 4.35, 0), 1.5, Color(1.0, 0.86, 0.62, 0.45), holder)
-	_omni(Vector3(0, 4.5, 0), Color(1.0, 0.82, 0.58), 2.6, 13.0, holder, absf(pos.x) <= 60.0)
+	if fitted == Vector3.ZERO:
+		fitted = Vector3(0.9, 4.65, 0.5)
+	var gxs := fitted.x * GLOBE_FRAC.x
+	var gys := fitted.y * GLOBE_FRAC.y
+	for s in [-1.0, 1.0]:
+		_glow(Vector3(s * gxs, gys, 0), 1.5, Color(1.0, 0.86, 0.62, 0.45), holder)
+	_omni(Vector3(0, fitted.y, 0), Color(1.0, 0.82, 0.58), 2.6, 13.0, holder, absf(pos.x) <= 60.0)
 	_pool(Vector3(0, 0.035, 0), 7.0, Color(1.0, 0.78, 0.5, 0.16), holder)
 
 
@@ -1856,8 +1872,8 @@ func _build_canopies_and_props() -> void:
 	var kx := 24.0
 	var kz := PLAT_A_Z0 + 2.7
 	var kh := _new_prop("Kiosk", Vector3(kx, 0.0, kz))
-	if not (_env_model(kh, "kiosk_street", Vector3(3.4, 2.9, 2.2), true) \
-			or _env_model(kh, "kiosk_small", Vector3(2.6, 2.4, 1.6), true)):
+	if _env_fit(kh, "kiosk_street", 1, KIOSK_H, kiosk_yaw, Vector3.ZERO, true) == Vector3.ZERO \
+			and _env_fit(kh, "kiosk_small", 1, KIOSK_H, kiosk_yaw, Vector3.ZERO, true) == Vector3.ZERO:
 		_box(Vector3(0, 1.3, 0), Vector3(3.4, 2.6, 2.2), _flat(Color(0.2, 0.42, 0.32)), true, kh)
 		_box(Vector3(0, 1.5, 1.12), Vector3(2.5, 1.0, 0.05), _flat(Color(1, 0.8, 0.45), Color(1.0, 0.75, 0.4), 1.6), false, kh, Vector3.ZERO, false)
 		_box(Vector3(0, 2.65, 1.7), Vector3(3.9, 0.08, 1.3), _flat(Color(0.7, 0.12, 0.1)), false, kh, Vector3(-10, 0, 0))
@@ -1884,9 +1900,7 @@ func _palm(pos: Vector3, h: float) -> void:
 	var bark := _tiled("bark", _tex_noise("bark", Color(0.28, 0.2, 0.13), 0.07, 16, 4), Vector2(1, 1))
 	var leaf := _flat(Color(0.1, 0.26, 0.12))
 	var root := _new_prop("Palm", pos)
-	if _env_model(root, "palm", Vector3(h * 0.7, h, h * 0.7), false, Vector3.ZERO, fposmod(pos.x * 37.0, 360.0)):
-		for i in 18:
-			_rng.randf()
+	if _env_fit(root, "palm", 1, h, fposmod(pos.x * 37.0, 360.0)) != Vector3.ZERO:
 		return
 	_cyl(Vector3(0, h * 0.5, 0), 0.14, 0.28, h, bark, 6, root)
 	var crown := Node3D.new()
@@ -1902,9 +1916,7 @@ func _palm(pos: Vector3, h: float) -> void:
 
 func _tree(pos: Vector3, h: float) -> void:
 	var root := _new_prop("Tree", pos)
-	if _env_model(root, "tree", Vector3(h, h, h), false, Vector3.ZERO, fposmod(pos.x * 53.0, 360.0)):
-		for i in 10:
-			_rng.randf()
+	if _env_fit(root, "tree", 1, h, fposmod(pos.x * 53.0, 360.0)) != Vector3.ZERO:
 		return
 	var bark := _flat(Color(0.2, 0.14, 0.1))
 	var leaf := _std("leaf", _tex_blocks("leaf", Color(0.09, 0.24, 0.11), 0.05, 2, 32, 0.0, false, 0.05), Vector2(2, 2))
@@ -1930,11 +1942,15 @@ func _tree(pos: Vector3, h: float) -> void:
 func _lamp_post(pos: Vector3, with_light: bool) -> void:
 	var h := _new_prop("LampPost", pos)
 	var head := Vector3(0, 6.35, 1.6)
-	if not _env_model(h, "lamppost", Vector3(1.2, 6.5, 2.2), false, Vector3(0, 0, lamppost_arm_offset), lamppost_yaw, true):
+	var sz := _env_fit(h, "lamppost", 1, LAMP_H, lamppost_yaw, Vector3.ZERO)
+	if sz == Vector3.ZERO:
 		var metal := _metal(Color(0.2, 0.21, 0.23), 0.4, 0.85)
 		_box(Vector3(0, 2.75, 0), Vector3(0.16, 7.5, 0.16), metal, false, h)
 		_box(Vector3(0, 6.45, 0.8), Vector3(0.1, 0.1, 1.7), metal, false, h)
 		_box(head, Vector3(0.7, 0.14, 0.38), _flat(Color(1, 0.65, 0.3), Color(1.0, 0.62, 0.25), 2.0), false, h, Vector3.ZERO, false)
+	if sz != Vector3.ZERO:
+		var arm := Vector3((LAMP_HEAD_FRAC.x - 0.5) * sz.x, LAMP_HEAD_FRAC.y * sz.y, 0.0)
+		head = Basis(Vector3.UP, deg_to_rad(lamppost_yaw)) * arm + Vector3(0, 0, lamppost_arm_offset)
 	_glow(head + Vector3(0, -0.2, 0), 4.0, Color(1.0, 0.6, 0.25, 0.7), h)
 	_pool(Vector3(head.x, 0.09, head.z + 0.5), 12.0, Color(1.0, 0.55, 0.22, 0.45), h)
 	if with_light:
@@ -2026,6 +2042,38 @@ func _env_model(holder: Node3D, file: String, target: Vector3, collide: bool = f
 		if n != null and n.scene_file_path != "":
 			n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), offset) * n.transform
 	return true
+
+
+## GLB prop scaled UNIFORMLY so its [axis] size == value (0=X width, 1=Y height, 2=Z depth).
+## Keeps the model proportions, sits it on y=0, and returns the fitted size (ZERO if the file is missing).
+func _env_fit(holder: Node3D, file: String, axis: int, value: float, yaw: float = 0.0,
+		offset: Vector3 = Vector3.ZERO, collide: bool = false) -> Vector3:
+	var ps := _load_model(ENV_DIR + file + ".glb")
+	if ps == null or _dead(holder):
+		return Vector3.ZERO
+	var inst := ps.instantiate() as Node3D
+	if inst == null:
+		return Vector3.ZERO
+	var bb := _model_aabb(inst)
+	var raw := bb.size
+	var ref := raw.x if axis == 0 else (raw.y if axis == 1 else raw.z)
+	if ref < 0.001:
+		inst.free()
+		return Vector3.ZERO
+	var sc := value / ref
+	var spin := Basis(Vector3.UP, deg_to_rad(yaw))
+	var c := bb.get_center()
+	inst.basis = spin * Basis.from_scale(Vector3.ONE * sc)
+	inst.position = spin * (-Vector3(c.x, bb.position.y, c.z) * sc) + offset
+	holder.add_child(inst)
+	_apply_lit_to_model(inst, Color(0.9, 0.9, 0.9), "prop")
+	var fin := raw * sc
+	if collide:
+		var cs := fin
+		if absf(fposmod(yaw, 180.0) - 90.0) < 1.0:
+			cs = Vector3(fin.z, fin.y, fin.x)
+		_solid(Vector3(0.0, fin.y * 0.5, 0.0), cs, holder)
+	return fin
 
 
 ## Repeats fence_panel.glb along the whole platform (one MultiMesh per mesh).
@@ -2939,17 +2987,20 @@ func _m_cream() -> ShaderMaterial:
 
 
 ## Platform wall PBR textures; falls back to the cream blocks if missing.
-func _m_platform_wall() -> ShaderMaterial:
-	if _mats.has("platwall"):
-		return _mats["platwall"] as ShaderMaterial
+func _m_platform_wall(len: float = 20.0, hgt: float = 4.2) -> ShaderMaterial:
+	var key := "platwall_%d_%d" % [int(round(len)), int(round(hgt * 10.0))]
+	if _mats.has(key):
+		return _mats[key] as ShaderMaterial
 	if not ResourceLoader.exists(WALL_TEX + "basecolor.png"):
 		return _m_cream()
-	var m := _lit(load(WALL_TEX + "basecolor.png") as Texture2D, Vector2(4.2, 4.2), Color.WHITE, 2)
+	# uv = UV * tile_size, so tile ~= 4.2 m of wall per texture repeat
+	var tile := Vector2(clampf(len / WALL_TILE, 1.0, 90.0), clampf(hgt / WALL_TILE, 0.2, 4.0))
+	var m := _lit(load(WALL_TEX + "basecolor.png") as Texture2D, tile, Color.WHITE, 0)
 	m.set_shader_parameter("roughness", 0.9)
 	if normal_maps and ResourceLoader.exists(WALL_TEX + "normal.png"):
 		m.set_shader_parameter("normal_tex", load(WALL_TEX + "normal.png"))
 		m.set_shader_parameter("normal_strength", 1.0)
-	_mats["platwall"] = m
+	_mats[key] = m
 	return m
 
 

@@ -10,6 +10,10 @@ const STEP := 4.0
 const AHEAD := 7
 const BEHIND := 2
 const LANE := 1.75
+const ENV_DIR := "res://assets/models/environment/"
+const LAMP_PATH := ENV_DIR + "lamppost.glb"      # street lamp model from the Maasra set
+const LAMP_H := 8.0                               # lamp height in metres
+const LAMP_HEAD_FRAC := Vector3(0.912, 0.985, 0.5)  # lamp head as a fraction of the model box
 const COLS := [-600.0, -450.0, -340.0, -260.0, -205.0, -165.0, -135.0, -112.0, -93.0, -77.0, -64.0,
 	-53.0, -44.0, -36.0, -30.0, -25.0, -20.5, -17.0, -14.0, -11.0, -8.5, -6.0, 0.0,
 	6.0, 8.5, 11.0, 14.0, 17.0, 20.5, 25.0, 30.0, 36.0, 44.0, 53.0, 64.0, 77.0, 93.0, 112.0,
@@ -57,6 +61,45 @@ var ring: Node3D
 var ring_mats: Array[ShaderMaterial] = []
 var rotors: Array = []
 var flower_mat: StandardMaterial3D
+var props := {}     # glb path -> {scene, aabb}
+var bulb_mesh: SphereMesh
+var sign_glow_mat: ShaderMaterial
+
+## Loads a GLB prop once and remembers its bounding box (models are shared).
+func _prop(path: String) -> Dictionary:
+	if props.has(path):
+		return props[path]
+	var d := {}
+	if ResourceLoader.exists(path):
+		var ps := load(path) as PackedScene
+		if ps != null:
+			var inst := ps.instantiate() as Node3D
+			if inst != null:
+				d = {"scene": ps, "aabb": U.calc_aabb(inst)}
+				inst.free()
+	props[path] = d
+	return d
+
+
+## Places a GLB prop uniformly scaled to `height` metres, base sitting on `xf`.
+## `yaw` turns the model around its own up axis (for arms/doors that must face the road).
+func _place_prop(root: Node3D, path: String, xf: Transform3D, height: float, yaw := 0.0,
+		windows := false) -> Dictionary:
+	var d := _prop(path)
+	if d.is_empty():
+		return {}
+	var raw: AABB = d["aabb"]
+	if raw.size.y < 0.001:
+		return {}
+	var sc := height / raw.size.y
+	var b := xf.basis * Basis(Vector3.UP, deg_to_rad(yaw))
+	var inst := (d["scene"] as PackedScene).instantiate() as Node3D
+	inst.transform = Transform3D(b.scaled(Vector3.ONE * sc), xf.origin + b * Vector3(0.0, -raw.position.y * sc, 0.0))
+	root.add_child(inst)
+	if windows:
+		_overlay(inst)
+	return {"node": inst, "size": raw.size * sc, "raw": raw, "scale": sc}
+
 
 func _shader(path: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -96,6 +139,7 @@ func _ready() -> void:
 	terrain_mat.set_shader_parameter("nrm_cell", _noise_tex(0.03, true, FastNoiseLite.TYPE_CELLULAR))
 	walk_mat = Geo.mat(Color(0.3, 0.29, 0.27), 0.75)
 	sign_mat = Geo.mat(Color(0.02, 0.12, 0.4), 0.4)
+	sign_glow_mat = _shader("res://shaders/vehicle/sign_glow.gdshader")
 	red_mat = Geo.glow(Color(1.0, 0.05, 0.02), 2.5)
 	steel_red = Geo.mat(Color(0.55, 0.06, 0.03), 0.4, 0.5)
 	for c in [Color(0.09, 0.22, 0.05), Color(0.16, 0.3, 0.06), Color(0.28, 0.32, 0.06)]:
@@ -107,6 +151,11 @@ func _ready() -> void:
 	grass_mats[R.MOUNTAIN] = _leaf(Color(0.13, 0.25, 0.05), 0.35)
 	grass_mats[R.COAST] = _leaf(Color(0.3, 0.33, 0.08), 0.35)
 	grass_mats[R.DESERT] = _leaf(Color(0.42, 0.3, 0.1), 0.35)
+	bulb_mesh = SphereMesh.new()
+	bulb_mesh.radius = 0.22
+	bulb_mesh.height = 0.44
+	bulb_mesh.radial_segments = 8
+	bulb_mesh.rings = 4
 	meshes = {"pine": Geo.pine(), "crown": Geo.crown(), "trunk": Geo.trunk(), "palm_trunk": Geo.trunk(6.0),
 		"fronds": Geo.fronds(), "cactus": Geo.cactus(), "rock": Geo.rock(), "grass": Geo.grass(),
 		"bush": Geo.bush(), "dead": Geo.dead_tree(), "flower": Geo.flower()}
@@ -692,13 +741,25 @@ func _city(root: Node3D, s0: float) -> void:
 		for j in range(4):
 			var s := s0 + (j + 0.5) * L / 4.0 + rng.randf_range(-1.5, 1.5)
 			if rng.randf() < 0.9 and not R.on_bridge(s):
-				if not bmodels.is_empty() and rng.randf() < 0.45:
-					_model_building(root, s, side)
-				else:
+				if bmodels.is_empty():
 					_tower(root, s, side, false)
+				else:
+					_model_building(root, s, side)
 		# skyline
 		for j in range(3):
 			_tower(root, s0 + (j + 0.5) * L / 3.0 + rng.randf_range(-5.0, 5.0), side, true)
+	# real street trees on the kerb; the dense background stays instanced for the draw budget
+	for k in range(3):
+		var ts := s0 + (k + 0.5) * L / 3.0 + rng.randf_range(-4.0, 4.0)
+		if R.on_bridge(ts) or absf(R.plaza_ds(ts)) < 46.0:
+			continue
+		var tside := -1.0 if rng.randf() < 0.5 else 1.0
+		var txf := _frame(ts, tside * (R.half_w(ts) + 4.6), 0.0)   # behind the kerb trees, clear of them
+		var file := ENV_DIR + ("palm.glb" if rng.randf() < 0.5 else "tree.glb")
+		if not _place_prop(root, file, txf, rng.randf_range(6.5, 8.5)).is_empty():
+			_collider(root, txf.origin, 0.35)
+	_parked_cars(root, s0)
+	_kiosks(root, s0)
 
 func _tower(root: Node3D, s: float, side: float, far: bool) -> void:
 	var w := rng.randf_range(14.0, 24.0) if far else rng.randf_range(10.0, 15.0)
@@ -773,7 +834,88 @@ func _model_building(root: Node3D, s: float, side: float) -> void:
 	cs.position = raw.get_center() * sc3 + Vector3(0, m.position.y, 0)
 	body.add_child(cs)
 	b.add_child(body)
+	_building_sign(b, side, raw, sc)
 	root.add_child(b)
+	# rooftop clutter so the models do not read as single flat boxes
+	var top := b.position.y + (raw.position.y + raw.size.y) * sc * hs
+	var rb := Basis(Vector3.UP, b.rotation.y)
+	for k in range(rng.randi_range(1, 3)):
+		var bs := Vector3(rng.randf_range(1.4, 2.4), rng.randf_range(0.9, 1.8), rng.randf_range(1.2, 2.0))
+		var off := Vector3(rng.randf_range(-0.3, 0.3) * raw.size.x * sc, 0.0, rng.randf_range(-0.3, 0.3) * raw.size.z * sc)
+		_box(root, bs, concrete_mat, Transform3D(rb, Vector3(b.position.x, top + bs.y * 0.5, b.position.z) + off), false)
+	if rng.randf() < 0.5:
+		_box(root, Vector3(0.1, 5.0, 0.1), pole_mat, Transform3D(rb, Vector3(b.position.x, top + 2.5, b.position.z)), false)
+		_box(root, Vector3(0.3, 0.3, 0.3), red_mat, Transform3D(rb, Vector3(b.position.x, top + 5.1, b.position.z)), false)
+
+## Lit shop sign on the wall that faces the road (kept clear of the model itself).
+func _building_sign(b: Node3D, side: float, raw: AABB, sc: float) -> void:
+	# with b.rotation.y = road_yaw - side*PI/2 the model's +Z face turns to the road
+	var face := 1.0
+	var tint := Color.from_hsv(rng.randf(), rng.randf_range(0.55, 0.85), 1.0).lightened(0.1)
+	var sw := minf(rng.randf_range(2.6, 4.2), raw.size.x * sc * 0.8)
+	var sy := rng.randf_range(3.3, 4.7)
+	var sx := rng.randf_range(-0.28, 0.28) * raw.size.x * sc
+	var sz := face * (raw.size.z * sc * 0.5 + 0.05)
+	var board := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(sw, 0.95, 0.10)
+	board.mesh = bm
+	board.material_override = sign_glow_mat
+	board.set_instance_shader_parameter("tint", tint)
+	board.position = Vector3(sx, sy, sz)
+	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.add_child(board)
+	var lb := Label3D.new()
+	lb.text = SHOPS[rng.randi() % SHOPS.size()]
+	lb.font_size = 160
+	lb.pixel_size = 0.0042
+	lb.outline_size = 0
+	lb.shaded = false
+	lb.modulate = tint.lightened(0.45)
+	lb.position = Vector3(sx, sy, sz + face * 0.07)
+	lb.rotation.y = 0.0 if face > 0.0 else PI
+	b.add_child(lb)
+
+
+## A couple of cars parked on the kerb, straight from the traffic model.
+func _parked_cars(root: Node3D, s0: float) -> void:
+	for k in range(2):
+		var s := s0 + rng.randf_range(6.0, L - 6.0)
+		if R.on_bridge(s) or R.in_tunnel(s) or absf(R.plaza_ds(s)) < 34.0:
+			continue
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var xf := _frame(s, side * (R.half_w(s) + 1.7), 0.16)
+		var yaw := 90.0 if side < 0.0 else -90.0
+		var p := _place_prop(root, U.CAR_PATH, xf, rng.randf_range(1.42, 1.52), yaw)
+		if p.is_empty():
+			continue
+		U.paint(p["node"], U.random_paint(rng))
+		var sz: Vector3 = p["size"]
+		var body := StaticBody3D.new()
+		body.position = Vector3(xf.origin.x, xf.origin.y + sz.y * 0.5, xf.origin.z)
+		body.rotation.y = R.road_yaw(-s) + deg_to_rad(yaw)
+		var cs := CollisionShape3D.new()
+		var shp := BoxShape3D.new()
+		shp.size = Vector3(sz.x, sz.y, sz.z)
+		cs.shape = shp
+		body.add_child(cs)
+		root.add_child(body)
+
+
+## Kerbside kiosks from the Maasra model set.
+func _kiosks(root: Node3D, s0: float) -> void:
+	for k in range(2):
+		var s := s0 + (k + 0.5) * L / 2.0 + rng.randf_range(-6.0, 6.0)
+		if R.on_bridge(s) or R.in_tunnel(s) or absf(R.plaza_ds(s)) < 40.0:
+			continue
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var xf := _frame(s, side * (R.half_w(s) + 2.6), 0.16)
+		var p := _place_prop(root, ENV_DIR + "kiosk_small.glb", xf, 2.3, rng.randf_range(0.0, 360.0))
+		if p.is_empty():
+			continue
+		var sz: Vector3 = p["size"]
+		_collider(root, xf.origin, maxf(sz.x, sz.z) * 0.42, sz.y)
+
 
 func _overlay(n: Node) -> void:
 	if n is MeshInstance3D:
@@ -866,18 +1008,26 @@ func _lamps(root: Node3D, s0: float) -> void:
 		var biome := R.biome_at(s)
 		if R.in_tunnel(s) or absf(R.plaza_ds(s)) < 30.0:
 			continue
-		if biome != R.CITY and biome != R.COAST and not R.on_bridge(s):
-			continue
 		var sides := [-1.0, 1.0] if biome == R.CITY else [-1.0 if int(s / 42.0) % 2 == 0 else 1.0]
 		for side in sides:
 			var u: float = side * (R.half_w(s) + 1.2)
 			var xf := _frame(s, u, 0.0)
-			xf.basis = Basis(Vector3.UP, R.road_yaw(-s))
-			_box(root, Vector3(0.16, 7.5, 0.16), pole_mat, xf.translated_local(Vector3(0, 3.75, 0)))
-			_box(root, Vector3(2.0, 0.1, 0.1), pole_mat, xf.translated_local(Vector3(-side * 1.0, 7.5, 0)), false)
-			_box(root, Vector3(0.8, 0.14, 0.34), lamp_mat, xf.translated_local(Vector3(-side * 2.0, 7.45, 0)), false)
+			# the model arm points along +X: turn it over the carriageway
+			var yaw := 180.0 if side > 0.0 else 0.0
+			var placed := _place_prop(root, LAMP_PATH, xf, LAMP_H, yaw)
+			var head := Vector3(-side * 2.2, 7.0, 0.0)
+			if placed.is_empty():
+				xf.basis = Basis(Vector3.UP, R.road_yaw(-s))
+				_box(root, Vector3(0.16, 7.5, 0.16), pole_mat, xf.translated_local(Vector3(0, 3.75, 0)))
+				_box(root, Vector3(2.0, 0.1, 0.1), pole_mat, xf.translated_local(Vector3(-side * 1.0, 7.5, 0)), false)
+				_box(root, Vector3(0.8, 0.14, 0.34), lamp_mat, xf.translated_local(Vector3(-side * 2.0, 7.45, 0)), false)
+			else:
+				var sz: Vector3 = placed["size"]
+				head = Basis(Vector3.UP, deg_to_rad(yaw)) * Vector3((LAMP_HEAD_FRAC.x - 0.5) * sz.x, sz.y * LAMP_HEAD_FRAC.y, 0.0)
+				var bulb := _mesh(root, bulb_mesh, lamp_mat, Vector3.ZERO, false)
+				bulb.transform = Transform3D(Basis(), xf * head)
 			var light := OmniLight3D.new()
-			light.position = xf * Vector3(-side * 2.2, 7.0, 0)
+			light.position = xf * head + Vector3(0, -0.45, 0)
 			light.light_color = Color(1.0, 0.72, 0.4)
 			light.light_energy = 5.0
 			light.omni_range = 19.0
@@ -896,12 +1046,14 @@ func _board(root: Node3D, s: float, text: String) -> void:
 	xf.basis = Basis(Vector3.UP, R.road_yaw(-s))
 	for x in [-1.6, 1.6]:
 		_box(root, Vector3(0.14, 3.4, 0.14), pole_mat, xf.translated_local(Vector3(x, 1.7, 0)))
-	_box(root, Vector3(4.2, 1.5, 0.08), sign_mat, xf.translated_local(Vector3(0, 3.9, 0)))
+	var panel := _box(root, Vector3(4.2, 1.5, 0.08), sign_glow_mat, xf.translated_local(Vector3(0, 3.9, 0)))
+	panel.set_instance_shader_parameter("tint", Color(0.10, 0.28, 0.72))
 	var lb := Label3D.new()
 	lb.text = text
 	lb.font_size = 110
 	lb.pixel_size = 0.0075
 	lb.outline_size = 0
+	lb.shaded = false
 	lb.transform = xf.translated_local(Vector3(0, 3.9, 0.06))
 	root.add_child(lb)
 

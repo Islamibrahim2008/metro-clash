@@ -83,6 +83,8 @@ func _ready() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_blur = 1.2
+	sun.light_angular_distance = 0.9   # softer, PS2-era long shadows
+	sun.shadow_normal_bias = 1.4
 	add_child(sun)
 
 	_make_rain()
@@ -205,7 +207,7 @@ func update(delta: float, tod: float, cam_vel: Vector3) -> void:
 	if moon:
 		sun.rotation_degrees = Vector3(-(angle - 180.0), 35.0, 0.0)
 	sun.light_color = Color(0.45, 0.55, 0.85) if moon else sun_col
-	sun.light_energy = (0.22 if moon else clampf(elev * 3.0, 0.0, 1.5)) * (1.0 - overcast * 0.8)
+	sun.light_energy = (0.32 if moon else clampf(elev * 3.0, 0.0, 1.5)) * (1.0 - overcast * 0.8)
 	sun.light_volumetric_fog_energy = 1.0 + dusk * 2.0
 
 	var top := Color(0.006, 0.012, 0.035).lerp(Color(0.13, 0.32, 0.75), day).lerp(Color(0.16, 0.2, 0.45), dusk * 0.7)
@@ -227,13 +229,16 @@ func update(delta: float, tod: float, cam_vel: Vector3) -> void:
 	sky_mat.set_shader_parameter("night_amt", night)
 	sky_mat.set_shader_parameter("cloud_offset", cloud_off)
 	sky_mat.set_shader_parameter("flash", flash)
+	# warm sodium haze over the city after dark (gone in the desert)
+	var glow := Color(0.30, 0.19, 0.10) * night * (1.0 - overcast * 0.55) * lerpf(1.0, 0.25, desert)
+	sky_mat.set_shader_parameter("city_glow", glow)
 
 	env.fog_light_color = hor.darkened(tunnel * 0.85)
 	env.fog_density = fog * (1.0 - tunnel * 0.7)
 	env.fog_sky_affect = clampf(fog * 30.0, 0.05, 0.6)
 	env.volumetric_fog_density = vfog * (1.0 - tunnel * 0.6) * (1.0 + dusk * 0.5)
 	env.volumetric_fog_albedo = Color(0.9, 0.92, 0.95).lerp(Color(1.0, 0.75, 0.5), dusk)
-	env.ambient_light_energy = lerpf(1.6, 1.0, day) * (1.0 - tunnel * 0.85) + flash * 1.5
+	env.ambient_light_energy = lerpf(2.1, 1.0, day) * (1.0 - tunnel * 0.85) + flash * 1.5
 	env.adjustment_saturation = 1.08 - overcast * 0.18
 	env.adjustment_contrast = 1.04
 	env.tonemap_exposure = lerpf(1.15, 1.0, day)
