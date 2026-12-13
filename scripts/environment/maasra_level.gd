@@ -311,6 +311,16 @@ func _unify_environment() -> void:
 	we.environment = _env_mix
 	add_child(we)
 	_suns = _surface.find_children("*", "DirectionalLight3D", true, false)
+	add_to_group("env_listener")
+
+
+## DayNightCycle بينادي ده كل ما الوقت يتغير عشان البيئة المدمجة تتحدّث.
+func on_env_changed() -> void:
+	if _env_mix != null:
+		var cur := _surface.find_children("*", "DirectionalLight3D", true, false)
+		if cur.size() != _suns.size():
+			_suns = cur  # Sunlight بتتضاف بعد الـ ready
+		_blend(_t)
 
 
 ## 0 = شكل السطح، 1 = شكل الجوفي. الخندق المفتوح = سطح، من البوابة = جوفي، سلم B بيرجع للسطح.

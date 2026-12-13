@@ -251,15 +251,19 @@ func _update_shafts(cam: Camera3D) -> void:
 	var vs := Vector2(get_viewport().get_visible_rect().size)
 	var uv := cam.unproject_position(cam.global_position + dir * 500.0) / vs
 	_post(&"sun_uv", uv)
-	_post(&"shafts", shafts_max * (1.0 - _t) * smoothstep(0.1, 0.6, facing))
+	_post(&"shaft_color", _sun.light_color)
+	var pw := clampf(_sun.light_energy / 0.35, 0.0, 1.0)
+	_post(&"shafts", shafts_max * pw * (1.0 - _t) * smoothstep(0.1, 0.6, facing))
 
 
 func _slow_tick() -> void:
 	_sun = null
+	var best := 0.0
 	for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
-		if (l as Node3D).is_visible_in_tree():
-			_sun = l as DirectionalLight3D
-			break
+		var dl := l as DirectionalLight3D
+		if dl.is_visible_in_tree() and dl.light_energy > best:  # أقوى ضوء (شمس بالنهار، قمر بالليل)
+			best = dl.light_energy
+			_sun = dl
 	_post(&"streak", _p["streak"])
 	_post(&"bloom_strength", 0.15)
 	_post(&"bloom_threshold", 0.8)

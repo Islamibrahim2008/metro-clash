@@ -23,6 +23,13 @@ const PRESETS := {
 		"black_lift": Color(0.008, 0.007, 0.016), "bloom_strength": 0.38, "bloom_threshold": 0.6,
 		"bloom_tint": Color(1.0, 0.82, 0.6),
 	},
+	"day": {  # نهار: تدرج محايد، بلوم أقل، ظلال أنضف
+		"exposure": 0.95, "saturation": 1.06, "contrast": 1.05, "vibrance": 0.06, "highlight_soft": 0.4,
+		"vignette": 0.2, "tint": Color(1.0, 1.0, 0.99), "shadow_tone": Color(0.9, 0.95, 1.06),
+		"mid_tone": Color(1.0, 1.0, 1.0), "light_tone": Color(1.06, 1.01, 0.92), "grade_amount": 0.4,
+		"black_lift": Color(0.012, 0.012, 0.018), "bloom_strength": 0.26, "bloom_threshold": 0.75,
+		"bloom_tint": Color(1.0, 0.95, 0.85),
+	},
 	"underground": {  # metro: cold fluorescent, slightly desaturated, tighter vignette
 		"exposure": 1.25, "saturation": 1.08, "contrast": 1.03, "vibrance": 0.0, "highlight_soft": 0.4,
 		"vignette": 0.2, "tint": Color(0.98, 1.0, 1.01), "shadow_tone": Color(0.8, 0.92, 1.0),
@@ -46,6 +53,7 @@ const PRESETS := {
 	},
 }
 
+var day_k: float = 0.0   # 0 = ليل، 1 = نهار (DayNightCycle)
 var _q: Dictionary
 var _mats: Array[ShaderMaterial] = []
 var _primary: Node = null
@@ -157,7 +165,10 @@ func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 func _refresh() -> void:
 	if _mats.is_empty():
 		return
-	var p := _mix(PRESETS["surface"], PRESETS["underground"], _base_t)
+	var p := PRESETS["surface"] as Dictionary
+	if day_k > 0.001:
+		p = _mix(p, PRESETS["day"], day_k)
+	p = _mix(p, PRESETS["underground"], _base_t)
 	if _ov_name != "" and _ov_w > 0.0:
 		p = _mix(p, PRESETS[_ov_name], _ov_w)
 	p["bloom_strength"] = p["bloom_strength"] if _opt["bloom"] else 0.0
@@ -170,6 +181,13 @@ func _refresh() -> void:
 	for m in _mats:
 		for k in p:
 			m.set_shader_parameter(k, p[k])
+
+
+func set_day_amount(k: float) -> void:
+	k = clampf(k, 0.0, 1.0)
+	if absf(k - day_k) > 0.004:
+		day_k = k
+		_refresh()
 
 
 ## 0 = surface grade, 1 = underground grade. Called from maasra_level.gd _blend().

@@ -32,7 +32,6 @@ PostFX="*res://scripts/systems/post_fx.gd"
 Gfx="*res://scripts/autoload/gfx.gd"
 SceneGfx="*res://scripts/autoload/scene_gfx.gd"
 Probe="*uid://ddb0pndalhkuq"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [debug]
 

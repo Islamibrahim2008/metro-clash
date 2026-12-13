@@ -24,7 +24,7 @@ const LIT_SHADER := "res://shaders/ps1_lit.gdshader"
 @export var flicker_lights: bool = true
 @export_range(0.5, 2.0, 0.05) var brightness: float = 1.0  # standalone station only
 @export var toon_look: bool = true
-@export var vertex_snap: Vector2 = Vector2(480.0, 270.0)  # x = 0 disables snapping
+@export var vertex_snap: Vector2 = Vector2.ZERO  # x = 0 disables snapping
 @export var ground_y: float = 1.4  # platform height, used by the dust fade
 
 @export_group("Flow")

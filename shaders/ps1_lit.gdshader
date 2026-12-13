@@ -19,7 +19,7 @@ uniform vec2 tile_size = vec2(2.0, 2.0);   // meters per texture repeat (modes 1
 uniform vec2 uv_offset = vec2(0.0);
 uniform vec3 roof_color : source_color = vec3(0.07, 0.07, 0.09);
 // PS1 vertex wobble. Grid is in "screen cells": 1280x720 = subtle, 640x360 = strong PS1, 0 = off
-uniform vec2 snap_grid = vec2(1280.0, 720.0);
+uniform vec2 snap_grid = vec2(0.0);   // 0 = بدون اهتزاز رؤوس (الافتراضي)
 
 // texture filtering: 0 = smooth bilinear, 1 = crisp texels with anti-aliased edges
 uniform float texel_sharp : hint_range(0.0, 1.0) = 0.75;

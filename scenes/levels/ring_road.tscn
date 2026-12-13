@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://br8s5ac2wd1pk"]
 
-[ext_resource type="Script" path="res://scripts/vehicle/ring_road.gd" id="1_ring"]
+[ext_resource type="Script" uid="uid://dt5gjcni27yp5" path="res://scripts/vehicle/ring_road.gd" id="1_ring"]
 
-[node name="RingRoad" type="Node3D"]
+[node name="RingRoad" type="Node3D" unique_id=707459486]
 script = ExtResource("1_ring")
+graphics_quality = 0
