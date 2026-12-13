@@ -53,6 +53,35 @@ var ring: Node3D
 var ring_mats: Array[ShaderMaterial] = []
 var rotors: Array = []
 var flower_mat: StandardMaterial3D
+var nature := {}
+
+const GROUND_SETS := [
+	"grass_ground/grass_ground",
+	"forest_ground_04/forest_ground_04",
+	"dirt_floor/dirt_floor",
+	"coast_sand_01/coast_sand_01",
+	"dry_ground_01/dry_ground_01",
+	"gravel_ground_01/gravel_ground_01",
+]
+
+const NATURE_SPECS := {
+	"grass": ["res://assets/models/nature/plants/grass_bermuda_01/grass_bermuda_01.glb", 0.36, 0.05, 4],
+	"fern": ["res://assets/models/nature/plants/fern_02/fern_02.glb", 0.65, 0.05, 4],
+	"shrub_sm": ["res://assets/models/nature/plants/shrub_03/shrub_03.glb", 0.85, 0.05, 4],
+	"shrub_md": ["res://assets/models/nature/plants/shrub_02/shrub_02.glb", 1.5, 0.05, 4],
+	"shrub_lg": ["res://assets/models/nature/plants/shrub_01/shrub_01.glb", 1.1, 0.05, 1],
+	"roots": ["res://assets/models/nature/plants/root_cluster_01/root_cluster_01.glb", 1.4, 0.10, 1],
+	"stump": ["res://assets/models/nature/props/tree_stump_01/tree_stump_01.glb", 0.85, 0.15, 1],
+	"dead_log": ["res://assets/models/nature/props/dead_tree_trunk/dead_tree_trunk.glb", 0.55, 0.10, 1],
+	"branches": ["res://assets/models/nature/props/dry_branches_medium_01/dry_branches_medium_01.glb", 0.28, 0.05, 3],
+	"boulder": ["res://assets/models/nature/rocks/boulder_01/boulder_01.glb", 1.3, 0.15, 1],
+	"rock_sm": ["res://assets/models/nature/rocks/rock_07/rock_07.glb", 0.55, 0.12, 1],
+	"rock_face": ["res://assets/models/nature/rocks/rock_face_01/rock_face_01.glb", 4.2, 0.18, 1],
+	"rock_moss": ["res://assets/models/nature/rocks/rock_moss_set_01/rock_moss_set_01.glb", 1.1, 0.15, 4],
+	"stone": ["res://assets/models/nature/rocks/stone_01/stone_01.glb", 0.35, 0.12, 1],
+	"quiver_1": ["res://assets/models/nature/trees/quiver_tree_01/quiver_tree_01.glb", 4.8, 0.05, 1],
+	"quiver_2": ["res://assets/models/nature/trees/quiver_tree_02/quiver_tree_02.glb", 3.8, 0.05, 1],
+}
 
 func _shader(path: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -90,6 +119,8 @@ func _ready() -> void:
 	terrain_mat.set_shader_parameter("tex_cell", _noise_tex(0.035, false, FastNoiseLite.TYPE_CELLULAR))
 	terrain_mat.set_shader_parameter("nrm_fine", _noise_tex(0.025, true, FastNoiseLite.TYPE_SIMPLEX_SMOOTH))
 	terrain_mat.set_shader_parameter("nrm_cell", _noise_tex(0.03, true, FastNoiseLite.TYPE_CELLULAR))
+	_setup_ground_textures()
+	_load_nature()
 	walk_mat = Geo.mat(Color(0.3, 0.29, 0.27), 0.75)
 	sign_mat = Geo.mat(Color(0.02, 0.12, 0.4), 0.4)
 	red_mat = Geo.glow(Color(1.0, 0.05, 0.02), 2.5)
@@ -123,6 +154,86 @@ func _ready() -> void:
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 	_make_horizon()
+
+func _setup_ground_textures() -> void:
+	var diff_imgs: Array[Image] = []
+	var nrm_imgs: Array[Image] = []
+	var arm_imgs: Array[Image] = []
+	for s in GROUND_SETS:
+		var dp := "res://assets/textures/nature/ground/%s_diff_2k.jpg" % s
+		var np := "res://assets/textures/nature/ground/%s_nor_gl_2k.jpg" % s
+		var ap := "res://assets/textures/nature/ground/%s_arm_2k.jpg" % s
+		if not ResourceLoader.exists(dp) or not ResourceLoader.exists(np) or not ResourceLoader.exists(ap):
+			return
+		var di := _prep_ground_img(load(dp) as Texture2D)
+		var ni := _prep_ground_img(load(np) as Texture2D)
+		var ai := _prep_ground_img(load(ap) as Texture2D)
+		if di == null or ni == null or ai == null:
+			return
+		diff_imgs.append(di)
+		nrm_imgs.append(ni)
+		arm_imgs.append(ai)
+	var td := Texture2DArray.new()
+	td.create_from_images(diff_imgs)
+	var tn := Texture2DArray.new()
+	tn.create_from_images(nrm_imgs)
+	var ta := Texture2DArray.new()
+	ta.create_from_images(arm_imgs)
+	terrain_mat.set_shader_parameter("ground_diff", td)
+	terrain_mat.set_shader_parameter("ground_nrm", tn)
+	terrain_mat.set_shader_parameter("ground_arm", ta)
+	terrain_mat.set_shader_parameter("use_ground_tex", 1.0)
+
+func _prep_ground_img(tex: Texture2D) -> Image:
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	img.resize(512, 512, Image.INTERPOLATE_BILINEAR)
+	img.convert(Image.FORMAT_RGBA8)
+	img.generate_mipmaps()
+	return img
+
+func _load_nature() -> void:
+	for k in NATURE_SPECS.keys():
+		var spec: Array = NATURE_SPECS[k]
+		nature[k] = _extract_variants(spec[0], float(spec[1]), float(spec[2]), int(spec[3]))
+
+func _extract_variants(path: String, target_h: float, sink: float, max_v: int) -> Array:
+	if not ResourceLoader.exists(path):
+		return []
+	var sc := load(path) as PackedScene
+	if sc == null:
+		return []
+	var inst := sc.instantiate()
+	var list: Array = []
+	_collect_meshes(inst, list)
+	inst.free()
+	if list.is_empty():
+		return []
+	var out: Array = []
+	var step := maxi(1, list.size() / maxi(1, max_v))
+	for i in range(0, list.size(), step):
+		if out.size() >= max_v:
+			break
+		var m: Mesh = list[i]
+		var bb := m.get_aabb()
+		var h := maxf(bb.size.y, 0.01)
+		var sc_f := target_h / h
+		var y_off := -bb.position.y * sc_f - sink * target_h
+		out.append({"mesh": m, "scale": sc_f, "y_off": y_off})
+	return out
+
+func _collect_meshes(n: Node, out: Array) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.mesh != null:
+			out.append(mi.mesh)
+	for c in n.get_children():
+		_collect_meshes(c, out)
 
 func _noise_tex(freq: float, normal: bool, type: FastNoiseLite.NoiseType, floor_value := 0.0) -> NoiseTexture2D:
 	var n := FastNoiseLite.new()
@@ -424,12 +535,39 @@ func _multi(root: Node3D, mesh: Mesh, mat: Material, xforms: Array, range_end :=
 		mm.set_instance_transform(i, xforms[i])
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
-	mi.material_override = mat
+	if mat != null:
+		mi.material_override = mat
 	if range_end > 0.0:
 		mi.visibility_range_end = range_end
 	if not shadow:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
+
+func _has_nature(key: String) -> bool:
+	return nature.has(key) and not (nature[key] as Array).is_empty()
+
+func _scatter_nature(root: Node3D, key: String, spots: Array, smin: float, smax: float,
+		range_end := 0.0, shadow := true, squash := 1.0, tilt := 0.0) -> void:
+	var variants: Array = nature.get(key, [])
+	if variants.is_empty() or spots.is_empty():
+		return
+	var buckets: Array = []
+	for _i in range(variants.size()):
+		buckets.append([])
+	for pos in spots:
+		var vi := rng.randi() % variants.size()
+		var v: Dictionary = variants[vi]
+		var mult := rng.randf_range(smin, smax)
+		var sc := float(v["scale"]) * mult
+		var p: Vector3 = (pos as Vector3) + Vector3(0, float(v["y_off"]) * mult, 0)
+		var b := Basis(Vector3.UP, rng.randf() * TAU)
+		if tilt > 0.0:
+			b = b * Basis(Vector3.RIGHT, rng.randf_range(-tilt, tilt)) * Basis(Vector3.FORWARD, rng.randf_range(-tilt, tilt))
+		b = b.scaled(Vector3(sc, sc * squash, sc))
+		buckets[vi].append(Transform3D(b, p))
+	for vi in range(variants.size()):
+		var v: Dictionary = variants[vi]
+		_multi(root, v["mesh"] as Mesh, null, buckets[vi], range_end, shadow)
 
 func _spot(s0: float, dmin: float, dmax: float, side := 0.0, max_slope := 0.8) -> Dictionary:
 	var s := s0 + rng.randf() * L
@@ -459,23 +597,54 @@ func _vegetation(root: Node3D, s0: float) -> void:
 	var biome := R.biome_at(s0 + L * 0.5)
 	heights = root.get_meta("heights")
 	_scatter(root, s0, biome)
-	var grass: Array = []
-	var count: int = [160, 1300, 700, 160][biome]
-	for k in range(count):
-		var sp := _spot(s0, 0.6 if biome != R.CITY else 2.8, 20.0 if biome != R.CITY else 6.0)
-		if sp["ok"]:
-			grass.append(_xf(sp["pos"], rng.randf_range(0.7, 1.5)))
-	_multi(root, meshes["grass"], grass_mats[biome], grass, 110.0, false)
+	if _has_nature("grass"):
+		var g_spots: Array = []
+		var g_count: int = [110, 560, 320, 80][biome]
+		for k in range(g_count):
+			var sp := _spot(s0, 0.6 if biome != R.CITY else 2.8, 22.0 if biome != R.CITY else 6.0)
+			if sp["ok"]:
+				g_spots.append(sp["pos"])
+		_scatter_nature(root, "grass", g_spots, 0.75, 1.45, 95.0, false)
+	else:
+		var grass: Array = []
+		var count: int = [160, 1300, 700, 160][biome]
+		for k in range(count):
+			var sp := _spot(s0, 0.6 if biome != R.CITY else 2.8, 20.0 if biome != R.CITY else 6.0)
+			if sp["ok"]:
+				grass.append(_xf(sp["pos"], rng.randf_range(0.7, 1.5)))
+		_multi(root, meshes["grass"], grass_mats[biome], grass, 110.0, false)
 
-	var rocks: Array = []
-	for k in range([0, 45, 40, 55][biome]):
-		var sp := _spot(s0, 3.0, 90.0, 0.0, 2.5)
-		if sp["ok"]:
-			var sc := rng.randf_range(0.2, 1.1) * (2.2 if rng.randf() < 0.1 else 1.0)
-			rocks.append(_xf(sp["pos"], sc))
-			if sc > 0.8 and absf(sp["u"]) < 45.0:
-				_collider(root, sp["pos"], sc * 0.8, 2.0)
-	_multi(root, meshes["rock"], rock_mat, rocks)
+	if biome == R.MOUNTAIN or biome == R.COAST:
+		if _has_nature("fern"):
+			var f_spots: Array = []
+			for k in range(70 if biome == R.MOUNTAIN else 40):
+				var sp := _spot(s0, 1.4, 28.0)
+				if sp["ok"]:
+					f_spots.append(sp["pos"])
+			_scatter_nature(root, "fern", f_spots, 0.75, 1.4, 115.0, false)
+
+	if _has_nature("rock_sm") and _has_nature("rock_moss"):
+		var sm_spots: Array = []
+		var moss_spots: Array = []
+		for k in range([0, 32, 26, 36][biome]):
+			var sp := _spot(s0, 2.2, 65.0, 0.0, 2.5)
+			if sp["ok"]:
+				if biome == R.DESERT or rng.randf() < 0.45:
+					sm_spots.append(sp["pos"])
+				else:
+					moss_spots.append(sp["pos"])
+		_scatter_nature(root, "rock_sm" if biome == R.DESERT or not _has_nature("stone") else "stone", sm_spots, 0.7, 1.6, 140.0, false, 1.0, 0.25)
+		_scatter_nature(root, "rock_moss" if biome != R.DESERT else "rock_sm", moss_spots, 0.65, 1.5, 175.0, true, 1.0, 0.2)
+	else:
+		var rocks: Array = []
+		for k in range([0, 45, 40, 55][biome]):
+			var sp := _spot(s0, 3.0, 90.0, 0.0, 2.5)
+			if sp["ok"]:
+				var sc := rng.randf_range(0.2, 1.1) * (2.2 if rng.randf() < 0.1 else 1.0)
+				rocks.append(_xf(sp["pos"], sc))
+				if sc > 0.8 and absf(sp["u"]) < 45.0:
+					_collider(root, sp["pos"], sc * 0.8, 2.0)
+		_multi(root, meshes["rock"], rock_mat, rocks)
 
 	var trunks: Array = []
 	match biome:
@@ -529,23 +698,50 @@ func _vegetation(root: Node3D, s0: float) -> void:
 			_multi(root, meshes["pine"], pine_mat, pines)
 		R.DESERT:
 			var cacti: Array = []
+			var q1_spots: Array = []
+			var q2_spots: Array = []
 			for k in range(14):
 				var sp := _spot(s0, 3.0, 70.0)
 				if sp["ok"]:
-					cacti.append(_xf(sp["pos"], rng.randf_range(0.7, 1.4)))
+					if _has_nature("quiver_1") and rng.randf() < 0.45:
+						q1_spots.append(sp["pos"])
+					elif _has_nature("quiver_2") and rng.randf() < 0.7:
+						q2_spots.append(sp["pos"])
+					else:
+						cacti.append(_xf(sp["pos"], rng.randf_range(0.7, 1.4)))
 					_collider(root, sp["pos"], 0.4)
 			_multi(root, meshes["cactus"], cactus_mat, cacti)
+			_scatter_nature(root, "quiver_1", q1_spots, 0.8, 1.35, 320.0, true, 1.0, 0.06)
+			_scatter_nature(root, "quiver_2", q2_spots, 0.8, 1.35, 300.0, true, 1.0, 0.06)
 	_multi(root, meshes["trunk"], trunk_mat, trunks)
 
 # bushes, flowers, boulders, dead trees and big landmarks
 func _scatter(root: Node3D, s0: float, biome: int) -> void:
-	var bushes: Array = []
-	for k in range([14, 130, 90, 45][biome]):
-		var sp := _spot(s0, 1.6 if biome != R.CITY else 3.5, 55.0 if biome != R.CITY else 7.0)
-		if sp["ok"]:
-			bushes.append(_xf(sp["pos"], rng.randf_range(0.5, 1.5), rng.randf_range(0.7, 1.1)))
-	var bush_mat: Material = [leaf_mats[0], leaf_mats[1], leaf_mats[2], grass_mats[R.DESERT]][biome]
-	_multi(root, meshes["bush"], bush_mat, bushes, 180.0, false)
+	if _has_nature("shrub_sm") or _has_nature("shrub_md"):
+		var sm_b: Array = []
+		var md_b: Array = []
+		var lg_b: Array = []
+		for k in range([10, 65, 45, 24][biome]):
+			var sp := _spot(s0, 1.6 if biome != R.CITY else 3.5, 55.0 if biome != R.CITY else 7.0)
+			if sp["ok"]:
+				var r := rng.randf()
+				if r < 0.65 and _has_nature("shrub_sm"):
+					sm_b.append(sp["pos"])
+				elif r < 0.94 and _has_nature("shrub_md"):
+					md_b.append(sp["pos"])
+				elif _has_nature("shrub_lg"):
+					lg_b.append(sp["pos"])
+		_scatter_nature(root, "shrub_sm", sm_b, 0.75, 1.4, 150.0, false)
+		_scatter_nature(root, "shrub_md", md_b, 0.7, 1.25, 185.0, true)
+		_scatter_nature(root, "shrub_lg", lg_b.slice(0, 3), 0.75, 1.2, 145.0, false)
+	else:
+		var bushes: Array = []
+		for k in range([14, 130, 90, 45][biome]):
+			var sp := _spot(s0, 1.6 if biome != R.CITY else 3.5, 55.0 if biome != R.CITY else 7.0)
+			if sp["ok"]:
+				bushes.append(_xf(sp["pos"], rng.randf_range(0.5, 1.5), rng.randf_range(0.7, 1.1)))
+		var bush_mat: Material = [leaf_mats[0], leaf_mats[1], leaf_mats[2], grass_mats[R.DESERT]][biome]
+		_multi(root, meshes["bush"], bush_mat, bushes, 180.0, false)
 
 	if biome == R.MOUNTAIN or biome == R.COAST:
 		var xforms: Array = []
@@ -564,16 +760,56 @@ func _scatter(root: Node3D, s0: float, biome: int) -> void:
 		_colored(root, meshes["flower"], flower_mat, xforms, cols, 90.0)
 
 	# boulders and outcrops on the slopes
-	var boulders: Array = []
-	for k in range([0, 14, 8, 10][biome]):
-		var sp := _spot(s0, 14.0, 160.0, 0.0, 4.0)
-		if sp["ok"]:
-			boulders.append(_xf(sp["pos"] - Vector3(0, 1.0, 0), rng.randf_range(2.0, 6.5), rng.randf_range(0.6, 1.6)))
-	_multi(root, meshes["rock"], rock_mat, boulders)
+	if _has_nature("boulder") and _has_nature("rock_face"):
+		var b_spots: Array = []
+		var rf_spots: Array = []
+		for k in range([0, 12, 7, 10][biome]):
+			var sp := _spot(s0, 14.0, 160.0, 0.0, 4.0)
+			if sp["ok"]:
+				if rng.randf() < 0.38:
+					rf_spots.append(sp["pos"])
+				else:
+					b_spots.append(sp["pos"])
+		_scatter_nature(root, "boulder", b_spots, 0.9, 2.4, 300.0, true, 0.95, 0.2)
+		_scatter_nature(root, "rock_face", rf_spots, 0.8, 1.6, 360.0, true, 1.0, 0.12)
+	else:
+		var boulders: Array = []
+		for k in range([0, 14, 8, 10][biome]):
+			var sp := _spot(s0, 14.0, 160.0, 0.0, 4.0)
+			if sp["ok"]:
+				boulders.append(_xf(sp["pos"] - Vector3(0, 1.0, 0), rng.randf_range(2.0, 6.5), rng.randf_range(0.6, 1.6)))
+		_multi(root, meshes["rock"], rock_mat, boulders)
+
+	if biome == R.MOUNTAIN:
+		var st_spots: Array = []
+		for k in range(4):
+			var sp := _spot(s0, 3.0, 45.0)
+			if sp["ok"]:
+				st_spots.append(sp["pos"])
+		_scatter_nature(root, "stump", st_spots, 0.8, 1.4, 180.0, true)
+		var rt_spots: Array = []
+		for k in range(2):
+			var sp := _spot(s0, 5.0, 35.0)
+			if sp["ok"]:
+				rt_spots.append(sp["pos"])
+		_scatter_nature(root, "roots", rt_spots, 0.8, 1.2, 135.0, false)
+	if biome == R.MOUNTAIN or biome == R.DESERT:
+		var log_spots: Array = []
+		for k in range(3):
+			var sp := _spot(s0, 4.0, 50.0)
+			if sp["ok"]:
+				log_spots.append(sp["pos"])
+		_scatter_nature(root, "dead_log", log_spots, 0.8, 1.3, 180.0, true, 1.0, 0.08)
+		var br_spots: Array = []
+		for k in range(14):
+			var sp := _spot(s0, 2.0, 36.0)
+			if sp["ok"]:
+				br_spots.append(sp["pos"])
+		_scatter_nature(root, "branches", br_spots, 0.8, 1.5, 110.0, false)
 
 	if biome == R.DESERT:
 		var dead: Array = []
-		for k in range(7):
+		for k in range(5):
 			var sp := _spot(s0, 3.0, 55.0)
 			if sp["ok"]:
 				dead.append(_xf(sp["pos"], rng.randf_range(0.6, 1.2)))
@@ -588,12 +824,20 @@ func _scatter(root: Node3D, s0: float, biome: int) -> void:
 			_turbine(root, Vector3(R.road_x(-s) + u, _surface(s0, s, u) - 1.0, -s))
 	if biome == R.COAST:
 		# sea stacks
-		var stacks: Array = []
-		for k in range(3):
-			var s := s0 + rng.randf() * L
-			var u := rng.randf_range(65.0, 240.0)
-			stacks.append(_xf(Vector3(R.road_x(-s) + u, R.SEA_Y - 1.0, -s), rng.randf_range(3.0, 9.0), rng.randf_range(1.0, 2.6)))
-		_multi(root, meshes["rock"], rock_mat, stacks)
+		if _has_nature("rock_face"):
+			var rf_sea: Array = []
+			for k in range(3):
+				var s := s0 + rng.randf() * L
+				var u := rng.randf_range(65.0, 240.0)
+				rf_sea.append(Vector3(R.road_x(-s) + u, R.SEA_Y - 1.5, -s))
+			_scatter_nature(root, "rock_face", rf_sea, 1.6, 3.2, 420.0, true)
+		else:
+			var stacks: Array = []
+			for k in range(3):
+				var s := s0 + rng.randf() * L
+				var u := rng.randf_range(65.0, 240.0)
+				stacks.append(_xf(Vector3(R.road_x(-s) + u, R.SEA_Y - 1.0, -s), rng.randf_range(3.0, 9.0), rng.randf_range(1.0, 2.6)))
+			_multi(root, meshes["rock"], rock_mat, stacks)
 		if posmod(index, 6) == 3:
 			var s := s0 + 40.0
 			_lighthouse(root, Vector3(R.road_x(-s) + 75.0, R.SEA_Y, -s))

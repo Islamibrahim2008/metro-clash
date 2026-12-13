@@ -1,7 +1,18 @@
 extends RefCounted
 
 const CAR_PATH := "res://assets/models/highway/car_sedan.glb"
-const BUILDING_PATHS := ["res://assets/models/highway/building_01.glb", "res://assets/models/highway/building_02.glb"]
+const BUILDING_PATHS := [
+	"res://assets/models/highway/building_01.glb",
+	"res://assets/models/highway/building_02.glb",
+	"res://assets/models/highway/building_03.glb",
+	"res://assets/models/highway/building_04.glb",
+	"res://assets/models/highway/building_05.glb",
+	"res://assets/models/highway/building_06.glb",
+	"res://assets/models/highway/building_07.glb",
+	"res://assets/models/highway/building_08.glb",
+	"res://assets/models/highway/building_09.glb",
+	"res://assets/models/highway/building_10.glb",
+]
 
 static func setup_input() -> void:
 	# actions live in project.godot (Input Map); only build them when running standalone

@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cwephnnysh3jo"
+path.s3tc="res://.godot/imported/rock_moss_set_01_rock_moss_set_01_rough.jpg-1b2b4a2709fdb2e750abc52e37d6044f.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "801fcfb7cf9962e8b723799aac83892f"
+}
+
+[deps]
+
+source_file="res://assets/models/nature/rocks/rock_moss_set_01/rock_moss_set_01_rock_moss_set_01_rough.jpg"
+dest_files=["res://.godot/imported/rock_moss_set_01_rock_moss_set_01_rough.jpg-1b2b4a2709fdb2e750abc52e37d6044f.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0
