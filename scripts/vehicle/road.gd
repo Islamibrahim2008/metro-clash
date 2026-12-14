@@ -20,6 +20,15 @@ const ISLAND_R := 6.5
 const BRIDGES := [[2000.0, 2240.0], [2900.0, 3140.0]]
 const TUNNEL := [1500.0, 1800.0]
 
+## true while the ring road is glued to the station street (RoadLink):
+## s < 0 is the flat station street, the road starts straight and bends away, Cairo city only.
+static var linked := false
+const BEND_FROM := 40.0
+const BEND_TO := 260.0
+
+static func _bend(z: float) -> float:
+	return smoothstep(BEND_FROM, BEND_TO, -z) if linked else 1.0
+
 static var _noise: FastNoiseLite
 static var _ridge: FastNoiseLite
 
@@ -45,9 +54,19 @@ static func noise() -> FastNoiseLite:
 	return _noise
 
 static func road_x(z: float) -> float:
+	return _curve_x(z) * _bend(z)
+
+static func _curve_x(z: float) -> float:
 	return sin(z * 0.0030) * 70.0 + sin(z * 0.0083 + 1.3) * 22.0 + sin(z * 0.019 + 0.5) * 4.0
 
 static func road_dx(z: float) -> float:
+	var d := _curve_dx(z) * _bend(z)
+	if linked:
+		var t := clampf((-z - BEND_FROM) / (BEND_TO - BEND_FROM), 0.0, 1.0)
+		d -= _curve_x(z) * 6.0 * t * (1.0 - t) / (BEND_TO - BEND_FROM)
+	return d
+
+static func _curve_dx(z: float) -> float:
 	return cos(z * 0.0030) * 0.21 + cos(z * 0.0083 + 1.3) * 0.1826 + cos(z * 0.019 + 0.5) * 0.076
 
 static func road_yaw(z: float) -> float:
@@ -55,10 +74,13 @@ static func road_yaw(z: float) -> float:
 
 static func road_y(z: float) -> float:
 	var s := -z
-	return sin(s * 0.0045) * 6.0 + sin(s * 0.011 + 1.0) * 2.5 - sin(1.0) * 2.5
+	return (sin(s * 0.0045) * 6.0 + sin(s * 0.011 + 1.0) * 2.5 - sin(1.0) * 2.5) * _bend(z)
 
 static func biome_weights(s: float) -> PackedFloat32Array:
 	var w := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+	if linked:
+		w[CITY] = 1.0
+		return w
 	var p := fposmod(s, PERIOD) / BIOME_LEN
 	var i := int(p) % 4
 	var f := p - floorf(p)
@@ -72,9 +94,13 @@ static func biome_weights(s: float) -> PackedFloat32Array:
 	return w
 
 static func biome_at(s: float) -> int:
+	if linked:
+		return CITY
 	return int(fposmod(s, PERIOD) / BIOME_LEN) % 4
 
 static func bridge_w(s: float) -> float:
+	if linked:
+		return 0.0
 	var p := fposmod(s, PERIOD)
 	for b in BRIDGES:
 		if p > b[0] and p < b[1]:
@@ -82,6 +108,8 @@ static func bridge_w(s: float) -> float:
 	return 0.0
 
 static func on_bridge(s: float) -> bool:
+	if linked:
+		return false
 	var p := fposmod(s, PERIOD)
 	for b in BRIDGES:
 		if p > b[0] and p < b[1]:
@@ -89,11 +117,15 @@ static func on_bridge(s: float) -> bool:
 	return false
 
 static func in_tunnel(s: float) -> bool:
+	if linked:
+		return false
 	var p := fposmod(s, PERIOD)
 	return p >= TUNNEL[0] and p <= TUNNEL[1]
 
 # 0..1, fades in just inside the portals
 static func tunnel_w(s: float) -> float:
+	if linked:
+		return 0.0
 	var p := fposmod(s, PERIOD)
 	if p < TUNNEL[0] or p > TUNNEL[1]:
 		return 0.0
@@ -111,6 +143,8 @@ static func plaza_push(s: float) -> float:
 	return 9.0 * (1.0 - smoothstep(10.0, PLAZA_R, absf(plaza_ds(s))))
 
 static func half_w(s: float) -> float:
+	if linked and s < 0.0:
+		return lerpf(6.0, HALF_W, smoothstep(-20.0, 0.0, s))
 	return HALF_W + plaza_push(s)
 
 # lateral position of a lane (signed), bent around the plaza islands
@@ -167,6 +201,8 @@ static func terrain_y(s: float, u: float) -> float:
 
 # what the car actually stands on
 static func ground_y(x: float, z: float) -> float:
+	if linked and z > 0.0:
+		return 0.0
 	var s := -z
 	var u := x - road_x(z)
 	var hw := half_w(s)
@@ -176,6 +212,8 @@ static func ground_y(x: float, z: float) -> float:
 
 # how far the car may stray from the road centre: x = left limit, y = right limit
 static func limits(s: float) -> Vector2:
+	if linked and s < 0.0:
+		return Vector2(-7.5, 8.2)   # station street, curb to curb
 	var hw := half_w(s)
 	if on_bridge(s) or in_tunnel(s):
 		return Vector2(-hw + 0.1, hw - 0.1)

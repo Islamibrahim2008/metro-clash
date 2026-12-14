@@ -6,6 +6,7 @@ const WG := preload("res://scripts/vehicle/world_gen.gd")
 const CarS := preload("res://scripts/vehicle/car.gd")
 const HudS := preload("res://scripts/vehicle/hud.gd")
 const WeatherS := preload("res://scripts/vehicle/weather.gd")
+const DL := preload("res://scripts/vehicle/drive_link.gd")
 const FxS := preload("res://scripts/vehicle/fx.gd")
 const DAY_MINUTES := 20.0   # full day/night cycle length in real minutes
 const GFX_OFF := "gfx_off"  # root meta: project graphics autoloads stand down while this scene runs
@@ -28,6 +29,10 @@ var traffic_on := true
 var cam_yaw := 0.0
 var cam_dist := 6.0
 var shake := 0.0
+var handoff := {}        # set when we arrive from the walking game (return_scene, hour)
+var lock_t := 0.0        # ignition delay before the player gets control
+var exiting := false
+var exit_hint: Label
 
 func _enter_tree() -> void:
 	# this scene owns its sky, fog, post and car paint: switch the project-wide graphics autoloads off
@@ -88,6 +93,26 @@ func _ready() -> void:
 	cam_yaw = car.yaw
 	weather.setup(car, cam, post_layer)
 	_update_camera(1.0)
+	handoff = DL.take_handoff(get_tree())
+	if not handoff.is_empty():
+		car.input_enabled = false
+		lock_t = 1.6
+		tod = float(handoff.get("hour", start_hour))
+		DL.fade(get_tree(), 0.0, 1.2)
+		if handoff.has("return_scene"):
+			exit_hint = Label.new()
+			exit_hint.text = "E  —  انزل من العربية   |   Exit car"
+			exit_hint.add_theme_font_size_override("font_size", 24)
+			exit_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			exit_hint.add_theme_constant_override("outline_size", 8)
+			exit_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			exit_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+			exit_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			exit_hint.offset_top = -170.0
+			exit_hint.offset_left = -300.0
+			exit_hint.offset_right = 300.0
+			exit_hint.visible = false
+			layer.add_child(exit_hint)
 
 func jump_to(s: float) -> void:
 	car.reset_on_road(-s)
@@ -95,7 +120,22 @@ func jump_to(s: float) -> void:
 	fx.clear()
 	cam_yaw = car.yaw
 
+func _exit_car() -> void:
+	exiting = true
+	car.input_enabled = false
+	await DL.fade(get_tree(), 1.0, 0.6)
+	DL.return_to(get_tree(), handoff)
+
 func _process(delta: float) -> void:
+	if lock_t > 0.0:
+		lock_t -= delta
+		if lock_t <= 0.0:
+			car.input_enabled = true
+	var can_exit := handoff.has("return_scene") and not exiting and lock_t <= 0.0 and absf(car.speed_ms) < 1.5 and not car.manual
+	if exit_hint != null:
+		exit_hint.visible = can_exit
+	if can_exit and Input.is_action_just_pressed("interact"):
+		_exit_car()
 	tod = fposmod(tod + delta * 24.0 / (DAY_MINUTES * 60.0), 24.0)
 	if Input.is_action_just_pressed("time_skip"):
 		tod = fposmod(tod + 1.0, 24.0)

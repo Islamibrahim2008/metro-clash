@@ -30,8 +30,10 @@ Surfaces="*res://scripts/systems/surfaces.gd"
 EnvDecals="*res://scripts/systems/env_decals.gd"
 PostFX="*res://scripts/systems/post_fx.gd"
 Gfx="*res://scripts/autoload/gfx.gd"
+SmartCull="*uid://bgemj6kxmn3cb"
 SceneGfx="*res://scripts/autoload/scene_gfx.gd"
 Probe="*uid://ddb0pndalhkuq"
+LoadScreen="*uid://bpcfsaysxm08c"
 
 [debug]
 

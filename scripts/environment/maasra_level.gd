@@ -325,6 +325,8 @@ func on_env_changed() -> void:
 
 ## 0 = شكل السطح، 1 = شكل الجوفي. الخندق المفتوح = سطح، من البوابة = جوفي، سلم B بيرجع للسطح.
 func _env_t(p: Vector3) -> float:
+	if p.x > 130.0:
+		return 0.0   # ring road: hills below y=0 are still outdoors
 	if p.x > -61.0:
 		return 1.0 - smoothstep(under_y, surface_y, p.y)
 	var tr := smoothstep(MetroLine.U_P - 35.0, MetroLine.U_P + 5.0, -p.x)

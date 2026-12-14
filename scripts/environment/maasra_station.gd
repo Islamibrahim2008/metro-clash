@@ -36,9 +36,10 @@ const BR_X := 44.5              # كوبري المشاة
 const BR_H := 6.4               # منسوب سطح الكوبري
 ## ممر السكة الغربي: مفيش أي عمارة جواه (الخندق + البوابة + مخرج محطة B). x, z, طول, عرض
 const RAIL_KEEPOUT: Array[Rect2] = [Rect2(-352.0, -20.0, 232.0, 48.0)]
-const LAYOUT_VERSION := 5          # لما يتغير، عناصر Props المحفوظة القديمة بتتبني من جديد
+const LAYOUT_VERSION := 6          # لما يتغير، عناصر Props المحفوظة القديمة بتتبني من جديد
 const STREET_DZ := PLAT_B_Z1 - 13.0   # إزاحة الشارع بسبب توسعة الرصيف B
 const STREET_LEN := 640.0
+const ROAD_JOIN_X := STREET_LEN * 0.5   # the ring road starts where the street ends
 const METRO_DIR := "res://assets/models/metro/"
 const ENV_DIR := "res://assets/models/environment/"
 const WALL_TEX := "res://assets/textures/platform_wall/platform_wall_"
@@ -228,6 +229,31 @@ func _ready() -> void:
 			vp.msaa_3d = Viewport.MSAA_4X
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	build()
+	_add_drive_car()
+
+
+## سيارة الركوب (E): بتتحط على Marker3D اسمه DriveCarSpawn لو موجود، وإلا على الرصيف القريب من الشارع.
+## الدرايفر على الشمال (-X محلي)، فالباب بيبقى ناحية الشارع.
+func _add_drive_car() -> void:
+	if Engine.is_editor_hint():
+		return
+	var c := EnterableCar.new()
+	c.name = "HeroCar"
+	var link := RoadLink.new()
+	link.name = "RoadLink"
+	link.station = self
+	link.position = Vector3(ROAD_JOIN_X, GROUND_Y, PLAT_B_Z1 + 8.5)
+	link.rotation.y = -PI * 0.5      # road forward (-Z) = station +X
+	add_child(link)
+	c.link = link
+	var mk := get_node_or_null("DriveCarSpawn") as Node3D
+	if mk != null:
+		c.position = mk.position
+		c.rotation.y = mk.rotation.y
+	else:
+		c.position = Vector3(6.0, GROUND_Y, PLAT_B_Z1 + 3.6)
+		c.rotation.y = deg_to_rad(-90.0)   # facing the ring road
+	add_child(c)
 
 
 func _process(delta: float) -> void:
@@ -1122,7 +1148,7 @@ func _build_probes() -> void:
 
 func _build_ground_and_tracks() -> void:
 	var ground_mat := _std("ground", _tex_noise("dirt", Color(0.2, 0.19, 0.18), 0.06, 32), Vector2(4, 4))
-	for rc in _cut_rect(Rect2(-600.0, -350.0, 950.0, 700.0)):
+	for rc in _cut_rect(Rect2(-600.0, -350.0, 600.0 + ROAD_JOIN_X, 700.0)):
 		var pm := PlaneMesh.new()
 		pm.size = rc.size
 		var gi := MeshInstance3D.new()
@@ -1165,7 +1191,11 @@ func _build_ground_and_tracks() -> void:
 	var zhi := PLAT_B_Z1 + 25.0
 	_solid(Vector3(-HALF_LEN - 1.0, 4.0, (zlo - 2.35) * 0.5), Vector3(2, wall_h, -2.35 - zlo))
 	_solid(Vector3(-HALF_LEN - 1.0, 4.0, (3.85 + zhi) * 0.5), Vector3(2, wall_h, zhi - 3.85))
-	_solid(Vector3(HALF_LEN + 1.0, 4.0, (zlo + zhi) * 0.5), Vector3(2, wall_h, zhi - zlo))
+	# the east wall leaves the street open: it is the way out to the ring road
+	var gap0 := PLAT_B_Z1 + 0.2
+	var gap1 := PLAT_B_Z1 + 17.1
+	_solid(Vector3(HALF_LEN + 1.0, 4.0, (zlo + gap0) * 0.5), Vector3(2, wall_h, gap0 - zlo))
+	_solid(Vector3(HALF_LEN + 1.0, 4.0, (gap1 + zhi) * 0.5), Vector3(2, wall_h, zhi - gap1))
 	_solid(Vector3(0, 4.0, PLAT_A_Z0 - 0.6), Vector3(HALF_LEN * 2.0 + 4.0, wall_h, 1.0))
 	_solid(Vector3(0, 4.0, PLAT_B_Z1 + 15.0), Vector3(HALF_LEN * 2.0 + 4.0, wall_h, 1.0))
 
@@ -2229,7 +2259,7 @@ func _build_traffic() -> void:
 		push_warning("MaasraStation: مفيش موديلات عربيات (car / microbus / tuktuk) — الشارع هيفضل فاضي. اسحبهم في Street Vehicles.")
 		return
 	# [z بعد رصيف B, yaw (الواجهة +Z في الموديل), احتمال وجود عربية في الخانة]
-	var lanes := [[3.8, -90.0, 0.55], [6.8, -90.0, 1.0], [10.2, 90.0, 1.0], [13.2, 90.0, 0.55]]
+	var lanes := [[3.8, -90.0, 0.55], [13.2, 90.0, 0.55]]   # parked only; the middle lanes are live traffic
 	var per_lane := int(ceil(traffic_count / 4.0))
 	var vr := RandomNumberGenerator.new()
 	vr.seed = rng_seed + 4242
@@ -2814,6 +2844,9 @@ func _build_skyline() -> void:
 	# صف أول واطي (4-7 أدوار) وبيعلى تدريجياً لأبراج بعيدة (لحد 60 دور)
 	for mp in MOSQUES:
 		_occ.append(Rect2(mp.x - 9.0, mp.z - 9.0, 18.0, 18.0))
+	# keep the road corridor and the start of the ring road free of station blocks
+	_occ.append(Rect2(HALF_LEN - 5.0, PLAT_B_Z1, ROAD_JOIN_X - HALF_LEN + 40.0, 16.5))
+	_occ.append(Rect2(ROAD_JOIN_X - 8.0, -400.0, 100.0, 800.0))
 	var wx := HALF_LEN + 170.0
 	var sz := STREET_DZ + 3.0
 	# شمال (خلف مبنى المحطة)

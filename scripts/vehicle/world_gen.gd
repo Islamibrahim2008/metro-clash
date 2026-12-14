@@ -291,7 +291,7 @@ func _make_horizon() -> void:
 		ring.add_child(mi)
 
 func set_horizon(haze: Color, fog: float, night: float) -> void:
-	var w := R.biome_weights(-target.global_position.z)
+	var w := R.biome_weights(-target.position.z)
 	var rock := Color(0.13, 0.17, 0.2) * w[R.CITY] + Color(0.1, 0.16, 0.2) * w[R.MOUNTAIN] \
 		+ Color(0.09, 0.2, 0.26) * w[R.COAST] + Color(0.38, 0.17, 0.1) * w[R.DESERT]
 	rock = rock * lerpf(1.0, 0.12, night)
@@ -329,11 +329,11 @@ func _process(d: float) -> void:
 	_update_chunks(1)
 	if pending.size() > 0:
 		_run_stage()
-	water.global_position = Vector3(target.global_position.x, R.SEA_Y, target.global_position.z)
-	var ps := -target.global_position.z
+	water.position = Vector3(target.position.x, R.SEA_Y, target.position.z)
+	var ps := -target.position.z
 	var w := R.biome_weights(ps)
 	water.visible = w[R.COAST] > 0.01 or w[R.MOUNTAIN] > 0.01 or R.on_bridge(ps + 400.0) or R.on_bridge(ps)
-	ring.global_position = Vector3(target.global_position.x, R.road_y(target.global_position.z) - 12.0, target.global_position.z)
+	ring.position = Vector3(target.position.x, R.road_y(target.position.z) - 12.0, target.position.z)
 	for i in range(rotors.size() - 1, -1, -1):
 		var rt: Dictionary = rotors[i]
 		if not is_instance_valid(rt["node"]):
@@ -368,10 +368,14 @@ func _update_signals() -> void:
 
 # ---------------------------------------------------------------- chunks
 func _update_chunks(max_build: int) -> void:
-	var cur := floori(-target.global_position.z / L)
+	var cur := floori(-target.position.z / L)
+	if R.linked:
+		cur = maxi(cur, 0)
 	var built := 0
 	for d in range(0, AHEAD + 1):
 		for i in ([cur] if d == 0 else ([cur + d, cur - d] if d <= BEHIND else [cur + d])):
+			if R.linked and i < 0:
+				continue   # nothing behind the junction: that is the station
 			if not chunks.has(i) and built < max_build:
 				chunks[i] = _build_chunk(i)
 				built += 1

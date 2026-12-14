@@ -32,6 +32,7 @@ var assist_level := 1
 var abs_flash := 0.0
 var tcs_flash := 0.0
 
+var input_enabled := true   # false while nobody is driving (handbrake held, no steering)
 var yaw := 0.0
 var vel := Vector3.ZERO
 var linear_velocity := Vector3.ZERO
@@ -159,7 +160,7 @@ func assists_text() -> String:
 func reset_on_road(z: float) -> void:
 	yaw = R.road_yaw(z)
 	var x := R.road_x(z) + R.lane_u(-z, 1.0, 0.0)
-	global_position = Vector3(x, R.road_y(z), z)
+	position = Vector3(x, R.road_y(z), z)
 	rotation = Vector3(0, yaw, 0)
 	vel = Vector3.ZERO
 	linear_velocity = Vector3.ZERO
@@ -171,6 +172,31 @@ func reset_on_road(z: float) -> void:
 	gear = 1
 	cruise_on = false
 	reset_physics_interpolation()
+
+## Put the car at a spot given in road space (the parent's local space).
+func place(at: Vector3, heading: float) -> void:
+	position = at
+	yaw = heading
+	rotation = Vector3(0, yaw, 0)
+	vel = Vector3.ZERO
+	linear_velocity = Vector3.ZERO
+	velocity = Vector3.ZERO
+	yaw_rate = 0.0
+	steer_cur = 0.0
+	speed_ms = 0.0
+	long_acc = 0.0
+	lat_acc = 0.0
+	gear = 1
+	cruise_on = false
+	slope_pitch = 0.0
+	slope_roll = 0.0
+	rig.rotation = Vector3.ZERO
+	reset_physics_interpolation()
+
+## vel / position live in road space; the physics server wants world space.
+func _road_basis() -> Basis:
+	var p := get_parent() as Node3D
+	return p.global_basis if p != null else Basis.IDENTITY
 
 func _drive(delta: float) -> void:
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
@@ -190,9 +216,9 @@ func _drive(delta: float) -> void:
 		brake_assist = not brake_assist
 	if Input.is_action_just_pressed("trans_toggle"):
 		manual = not manual
-	var throttle := Input.get_action_strength("accelerate")
-	var brk := Input.get_action_strength("brake")
-	var hand := Input.is_action_pressed("handbrake")
+	var throttle := Input.get_action_strength("accelerate") if input_enabled else 0.0
+	var brk := Input.get_action_strength("brake") if input_enabled else 0.0
+	var hand := Input.is_action_pressed("handbrake") or not input_enabled
 	if brk > 0.05 or hand:
 		cruise_on = false
 	if Input.is_action_just_pressed("cruise"):
@@ -304,7 +330,7 @@ func _drive(delta: float) -> void:
 	long_acc = lerpf(long_acc, long_raw, 1.0 - exp(-delta * 8.0))
 	vel = fwd * vf + right * vl
 	# ---- steering
-	var axis := Input.get_axis("steer_right", "steer_left")
+	var axis := Input.get_axis("steer_right", "steer_left") if input_enabled else 0.0
 	var max_st := 0.55 / (1.0 + absf(vf) * 0.11)
 	var st_target := axis * max_st
 	if steer_assist and vf > 6.0:
@@ -350,10 +376,11 @@ func _drive(delta: float) -> void:
 	# ---- move + collide
 	scrape = 0.0
 	rotation = Vector3(0, yaw, 0)
-	velocity = vel
+	var pb := _road_basis()
+	velocity = pb * vel
 	move_and_slide()
 	if get_slide_collision_count() > 0:
-		var after := velocity
+		var after := pb.inverse() * velocity
 		after.y = 0.0
 		var lost := vel.length() - after.length()
 		vel = after * 0.985
@@ -364,7 +391,7 @@ func _drive(delta: float) -> void:
 			scrape_pos = get_slide_collision(0).get_position()
 			impact = maxf(impact, clampf(lost / 12.0, 0.3, 1.0))
 	else:
-		vel = velocity
+		vel = pb.inverse() * velocity
 		vel.y = 0.0
 	_follow_ground(delta)
 	linear_velocity = vel
@@ -389,7 +416,7 @@ func _follow_ground(delta: float) -> void:
 			vel *= 1.0 - clampf(into * 0.015, 0.0, 0.2)
 			if vel.length() > 6.0:
 				scrape = 1.0
-				scrape_pos = position + normal * side * 1.0 + Vector3(0, 0.45, 0)
+				scrape_pos = (get_parent() as Node3D).to_global(position + normal * side * 1.0 + Vector3(0, 0.45, 0))
 			if into > 3.0:
 				impact = maxf(impact, clampf(into / 12.0, 0.3, 1.0))
 				impact_cam = maxf(impact_cam, clampf(into / 14.0, 0.1, 1.0))

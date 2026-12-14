@@ -88,7 +88,7 @@ func set_enabled(on: bool) -> void:
 		body.collision_mask = 1 if on else 0
 
 func _player_s() -> float:
-	return -target.global_position.z
+	return -target.position.z
 
 func _respawn(c: Dictionary, initial: bool) -> void:
 	var ps := _player_s()
@@ -98,6 +98,10 @@ func _respawn(c: Dictionary, initial: bool) -> void:
 			rel = -rng.randf_range(90.0, 140.0)     # faster cars come from behind
 		c["s"] = ps + rel
 		c["lane"] = rng.randi() % 2
+		if R.linked:
+			c["s"] = maxf(c["s"], -308.0)
+			if c["s"] < 30.0:
+				c["lane"] = 0       # outer lanes of the station street are parked cars
 		var free := absf(R.plaza_ds(c["s"])) > 60.0
 		for o in cars:
 			if o != c and o["dir"] == c["dir"] and o["lane"] == c["lane"] and absf(o["s"] - c["s"]) < 18.0:
@@ -124,7 +128,7 @@ func _lane_acc(c: Dictionary, lane_off: float) -> float:
 		var gap: float = (o["s"] - c["s"]) * dir
 		if gap > 0.0:
 			acc = minf(acc, _idm(c["v"], c["v0"], gap - 4.6, o["v"]))
-	var pu: float = target.global_position.x - R.road_x(target.global_position.z)
+	var pu: float = target.position.x - R.road_x(target.position.z)
 	var mine: float = dir * (lane_off + R.plaza_push(c["s"]))
 	var pgap: float = (_player_s() - c["s"]) * dir
 	if pgap > 0.0 and absf(pu - mine) < 2.4:
@@ -154,7 +158,7 @@ func _safe_lane(c: Dictionary, lane_off: float) -> bool:
 		var gap: float = (o["s"] - c["s"]) * dir
 		if gap > -10.0 - maxf(0.0, o["v"] - c["v"]) * 2.0 and gap < 9.0:
 			return false
-	var pu: float = target.global_position.x - R.road_x(target.global_position.z)
+	var pu: float = target.position.x - R.road_x(target.position.z)
 	var pgap: float = (_player_s() - c["s"]) * dir
 	if absf(pu - dir * lane_off) < 2.4 and pgap < 9.0 and pgap > -10.0 - maxf(0.0, absf(target.speed_ms) - c["v"]) * 2.0:
 		return false
@@ -169,11 +173,13 @@ func _process(delta: float) -> void:
 	var blink := 4.0 if fmod(world.clock, 0.7) < 0.35 else 0.0
 	for c in cars:
 		var rel: float = c["s"] - ps
-		if rel < -170.0 or rel > 540.0:
+		if rel < -170.0 or rel > 540.0 or (R.linked and c["s"] < -310.0):
 			_respawn(c, false)
+		if R.linked and c["s"] < 30.0:
+			c["lane"] = 0
 		var acc := _lane_acc(c, R.LANES[c["lane"]])
 		c["cd"] -= d
-		if c["cd"] <= 0.0 and (acc < -0.6 or c["v"] < c["v0"] - 3.0) and absf(R.plaza_ds(c["s"])) > 65.0:
+		if c["cd"] <= 0.0 and (acc < -0.6 or c["v"] < c["v0"] - 3.0) and absf(R.plaza_ds(c["s"])) > 65.0 and not (R.linked and c["s"] < 30.0):
 			var other: int = 1 - int(c["lane"])
 			if _lane_acc(c, R.LANES[other]) > acc + 0.8 and _safe_lane(c, R.LANES[other]):
 				c["lane"] = other
@@ -204,4 +210,4 @@ func _place(c: Dictionary, lateral_speed: float) -> void:
 	var slope := atan((R.road_y(z - 1.0) - R.road_y(z + 1.0)) * 0.5) * dir
 	var yaw := R.road_yaw(z) + (0.0 if dir > 0.0 else PI) - slip
 	var body := c["body"] as AnimatableBody3D
-	body.global_transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, slope), R.point(s, u, 0.0))
+	body.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, slope), R.point(s, u, 0.0))
