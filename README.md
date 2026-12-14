@@ -1,4 +1,4 @@
-# آخر محطة (Last Station) — Godot 4
+
 
 افتح المجلد في Godot 4.3+ (Import → project.godot) وشغّل (F5).
 
